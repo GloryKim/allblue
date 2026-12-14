@@ -1,4 +1,4 @@
-![allblue: Bun's built-in APIs in one TypeScript file](logo.svg)
+[![allblue: Bun's built-in APIs in one TypeScript file](logo.svg)](https://d5g8xqucumtpg.cloudfront.net/)
 
 ![Bun 1.4.5](https://img.shields.io/badge/Bun-1.4.5-f6dcae?logo=bun&logoColor=white&labelColor=14151a)![TypeScript](https://img.shields.io/badge/TypeScript-one%20file-3178c6?logo=typescript&logoColor=white)![Dependencies: 0](https://img.shields.io/badge/dependencies-0-2f80ed)![Platforms: macOS, Linux, Windows](https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-555)![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
 
