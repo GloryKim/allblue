@@ -118,6 +118,7 @@ dist
 
 # Folders that allblue.ts creates at run time (listed in the comment at the top of allblue.ts).
 # _certs/ holds the development TLS key; it is regenerated on the next run.
+/_allblue_example_data/
 /_certs/
 /_data/
 /_frontend/
