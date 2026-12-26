@@ -75,7 +75,7 @@ sequenceDiagram
 감쇠는 대략 다음처럼 이해할 수 있다(이해를 돕기 위한 이 글의 표현이며 구현 수식은 아니다).
 
 $$
-c_e^{(t)} = \lambda\, c_e^{(t-1)} + n_e^{(t)}, \qquad \lambda = 0.85
+c_e^{(t)} = \lambda\thinspace c_e^{(t-1)} + n_e^{(t)}, \qquad \lambda = 0.85
 $$
 
 $c_e$는 전문가 $e$의 점수, $n_e$는 이번 구간의 호출 횟수다. 최근에 많이 불린 전문가가 높은 점수를 받는다. NVFP4 전문가 하나를 한 방향으로 옮기는 크기는 약 2.6MiB다. 이 기능은 Qwen3.8-Flash-Next와 Qwen4-35B-A3B에서 지원한다.
