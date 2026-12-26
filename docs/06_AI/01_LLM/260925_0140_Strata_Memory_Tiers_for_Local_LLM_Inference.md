@@ -4,6 +4,16 @@
 
 2026년 9월 25일 01:40:20 KST에 GitHub 저장소가 만들어졌다. 이 글은 `main`의 `eb6613fa60b2cf8ce565bd240950988ff67baf22`를 복제해 읽었다. 체크아웃에서 안내하는 버전은 앱·터미널 `0.2.34`, 엔진·제어 계층 `0.1.84`다. 장치와 모델에 따라 엔진 패키지는 별도 이름과 버전을 가진다. [저장소 생성 시각](https://api.github.com/repos/Niko1221/Strata) · [분석한 소스](https://github.com/Niko1221/Strata/tree/eb6613fa60b2cf8ce565bd240950988ff67baf22) · [0.2.34 릴리스](https://github.com/Niko1221/Strata/releases/tag/v0.2.34)
 
+### 먼저 알아둘 말
+
+| 용어 | 쉬운 설명 |
+| --- | --- |
+| VRAM | 그래픽카드 안의 메모리. 빠르지만 작다. 요리사의 도마에 해당한다 |
+| RAM | 컴퓨터의 주 메모리. 도마보다 넓은 작업대다 |
+| SSD | 저장장치. 넓지만 오가는 데 오래 걸리는 창고다 |
+| 전문가 캐시 | 자주 쓰는 재료를 도마 가까이에 두는 일 |
+| 프리필 / 디코드 | 입력을 읽는 단계 / 답을 한 토큰씩 쓰는 단계 |
+
 ## 1. 화면, 설치 프로그램, 모델 실행기는 각자 다른 일을 한다
 
 데스크톱 앱은 Tauri 셸과 Node 호스트로 구성된다. 사용자가 모델을 고르면 설치에 필요한 엔진과 파일을 준비하고, 대화와 코드 작업 화면을 제공한다. 터미널의 `strata launch`도 제어 계층을 거쳐 모델과 장치에 맞는 실행 설정을 만든다. Python 서버는 그 설정으로 네이티브 엔진 프로세스를 띄우고 표준 입출력으로 통신한다. 브라우저 대화 화면과 OpenAI·Anthropic 호환 HTTP API는 이 서버에서 나온다. [구성 요소 안내](https://github.com/Niko1221/Strata/blob/eb6613fa60b2cf8ce565bd240950988ff67baf22/AGENTS.md) · [서버 구현](https://github.com/Niko1221/Strata/blob/eb6613fa60b2cf8ce565bd240950988ff67baf22/terminal/serve/server.py)
@@ -47,6 +57,34 @@ flowchart TD
 ```
 
 SSD의 역할도 두 가지다. Flash-Next의 약 28.8 GB n-gram 테이블은 전체를 올리지 않고 토큰에 필요한 행을 읽을 수 있다. RAM보다 큰 전문가 가중치를 SSD에 두는 모드는 필요한 전문가의 여러 행렬을 읽어야 하므로 저장장치 비용이 훨씬 커질 수 있다. 모델의 다운로드 용량, 프로세스가 붙잡는 RAM, 토큰 한 개를 만들 때 읽는 바이트를 각각 봐야 하는 이유다. [SSD 파일 계층과 읽기 지표](https://github.com/Niko1221/Strata/blob/eb6613fa60b2cf8ce565bd240950988ff67baf22/docs/DETAILS.md#linux-file-tier) · [모델 파일 구성](https://github.com/Niko1221/Strata/blob/eb6613fa60b2cf8ce565bd240950988ff67baf22/docs/MODELS.md)
+
+### 적중률 몇 %가 왜 중요한가
+
+전문가를 SSD에서 읽는 구성에서는 캐시에 없는 비율이 곧 읽기 양이 된다. 층 수를 $N$, 층마다 고르는 전문가를 $k$, 전문가 하나의 크기를 $s$, 적중률을 $h$라 하면 토큰 하나에 읽는 양은 다음과 같다.
+
+$$
+B = N k (1-h) s
+$$
+
+```python
+LAYERS, PICK, EXPERTS = 48, 10, 48 * 512
+FILE_GB = 37.6                       # Q2_0의 GPU 매핑 파일 전체 크기
+expert_mb = FILE_GB * 1000 / EXPERTS # 공통 가중치까지 나눈 값이라 실제보다 크다
+
+for hit in (0.80, 0.90, 0.95, 0.99):
+    read_mb = LAYERS * PICK * (1 - hit) * expert_mb
+    print(f"적중률 {hit:.0%}: 토큰당 {read_mb:5.1f} MB, "
+          f"3 GB/s SSD {read_mb / 3:5.1f} ms, 7 GB/s SSD {read_mb / 7:5.1f} ms")
+```
+
+```text
+적중률 80%: 토큰당 146.9 MB, 3 GB/s SSD  49.0 ms, 7 GB/s SSD  21.0 ms
+적중률 90%: 토큰당  73.4 MB, 3 GB/s SSD  24.5 ms, 7 GB/s SSD  10.5 ms
+적중률 95%: 토큰당  36.7 MB, 3 GB/s SSD  12.2 ms, 7 GB/s SSD   5.2 ms
+적중률 99%: 토큰당   7.3 MB, 3 GB/s SSD   2.4 ms, 7 GB/s SSD   1.0 ms
+```
+
+이 글의 계산이며 측정값이 아니다. 37.6 GB에는 전문가가 아닌 가중치도 들어 있어 실제보다 크게 잡힌 상한에 가깝다. 미리 읽기나 여러 요청을 합치는 효과도 뺐다. 그래도 방향은 분명하다. 적중률이 90%에서 95%로 오르면 읽기 양은 5%가 아니라 **절반**으로 줄어든다. SSD를 바꾸는 일보다 메모리를 조금 더 확보하는 일이 더 효과적일 수 있다.
 
 ## 3. Apple Silicon은 통합 메모리 안에서 확보 가능한 공간을 계산한다
 
@@ -93,6 +131,8 @@ $$
 T_{\mathrm{per\ token}}\thickspace \approx\thickspace
 \frac{T_{\mathrm{draft}}+T_{\mathrm{verify}}+T_{\mathrm{sync}}}{1+\mathbb{E}[A]}.
 $$
+
+예를 들어 초안에 4 ms, 검증에 20 ms, 동기화에 1 ms가 들고 평균 1.5개가 채택되면 토큰당 $25/2.5=10$ ms다. 하나도 채택되지 않으면 25 ms가 되어, 초안 없이 20 ms에 한 토큰을 만드는 것보다 느리다. 이 숫자는 식을 읽기 위한 가정이다.
 
 | 원 프로젝트가 보고한 측정 | 프리필 | 디코드 |
 | --- | ---: | ---: |
