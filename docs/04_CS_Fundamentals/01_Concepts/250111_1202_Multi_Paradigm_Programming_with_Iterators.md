@@ -55,6 +55,29 @@ const lazy = fx(values).filter(isOdd).map(square).take(3).reduce(sum, 0);
 console.log(eager, lazy); // 35 35
 ```
 
+책의 저장소를 내려받지 않아도 같은 차이를 볼 수 있다. 최신 JavaScript에는 반복자 메서드가 내장돼 있다. 다음 코드는 Node 26에서 설치 없이 실행했다.
+
+```js
+const values = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+function run(source) {
+  const calls = { odd: 0, square: 0 };
+  const isOdd = (n) => (calls.odd++, n % 2 !== 0);
+  const square = (n) => (calls.square++, n * n);
+  return { sum: source(isOdd, square), ...calls };
+}
+
+console.log("배열:  ", run((f, m) => values.filter(f).map(m).slice(0, 3).reduce((a, b) => a + b, 0)));
+console.log("반복자:", run((f, m) => values.values().filter(f).map(m).take(3).reduce((a, b) => a + b, 0)));
+```
+
+```text
+배열:   { sum: 35, odd: 9, square: 5 }
+반복자: { sum: 35, odd: 5, square: 3 }
+```
+
+뷔페에서 음식을 전부 접시에 담은 뒤 세 개만 먹는 것이 배열 방식이고, 하나 먹을 때마다 다음 하나를 가져오는 것이 반복자 방식이다.
+
 ```mermaid
 sequenceDiagram
     participant C as reduce
@@ -106,6 +129,52 @@ $$
 
 마지막 항목은 열린 파일이나 페이지 스트림의 수명을 관리할 때 중요하다. 1장 초반의 `reverse()`처럼 멈추는 인덱스를 손으로 정하는 코드도 첫 값, 마지막 값, 빈 입력을 따로 살펴볼 만하다. 그 예제는 `idx-- >= 0`을 사용하므로 값이 모두 나온 뒤 `arrayLike[-1]`을 한 번 더 읽고 나서 종료를 알린다. 뒤 절의 제너레이터 역순 예제는 루프 범위를 본문에 드러낸다. [책의 take·head 구현](https://github.com/marpple/multi-paradigm-programming/blob/70c00e248c93f901ffa06936439cfb38c10cf10c/apps/example/src/lib/fx2.ts) · [MDN Iterator.prototype.take](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator/take) · [1장 제너레이터 예제](https://github.com/marpple/multi-paradigm-programming/blob/70c00e248c93f901ffa06936439cfb38c10cf10c/apps/example/src/chapters/chapter-1/1-2/main.ts)
 
+입력을 닫는 문제는 짧은 코드로 비교할 수 있다. 다음 `takeManual`은 책의 코드가 아니라 `next()`만 직접 부르는 방식을 줄여 쓴 것이다.
+
+```js
+function* lines() {
+  try {
+    yield "첫 줄";
+    yield "둘째 줄";
+  } finally {
+    console.log("  입력을 닫음");
+  }
+}
+
+// next()만 직접 호출하는 래퍼
+function* takeManual(limit, iterable) {
+  const it = iterable[Symbol.iterator]();
+  while (limit-- > 0) {
+    const { done, value } = it.next();
+    if (done) return;
+    yield value;
+  }
+}
+
+// for...of는 도중에 나갈 때 입력의 return()도 호출한다
+function* takeClosing(limit, iterable) {
+  if (limit <= 0) return;
+  for (const value of iterable) {
+    yield value;
+    if (--limit <= 0) return;
+  }
+}
+
+console.log("직접 호출:", [...takeManual(1, lines())]);
+console.log("for...of:", [...takeClosing(1, lines())]);
+console.log("내장 take:", lines().take(1).toArray());
+```
+
+```text
+직접 호출: [ '첫 줄' ]
+  입력을 닫음
+for...of: [ '첫 줄' ]
+  입력을 닫음
+내장 take: [ '첫 줄' ]
+```
+
+세 방식의 결과는 같지만 첫 번째만 입력을 닫지 않았다. 숫자 배열이라면 문제가 없고, 파일이나 DB 커서라면 열린 채로 남는다. **결과만 비교하는 테스트로는 이 차이를 찾을 수 없다.**
+
 ## 5. I/O에서는 작업을 만들 때와 시작할 때를 제어한다
 
 `Promise`는 비동기 작업의 결과를 나타낸다. 생성자에 전달한 실행 함수는 `new Promise(...)`를 호출하는 순간 동기적으로 실행되고, 이미 생성된 Promise들을 `Promise.all`에 넘기는 행위는 작업의 시작을 늦추지 않는다. 4장 예제는 파일 조회를 `() => getFile(name)` 같은 함수에 담는다. 이 함수는 호출될 때 조회를 시작하므로, 실행기가 그때 남은 동시 실행 자리 수에 맞춰 작업을 시작할 수 있다. `AsyncIterable`에서는 `next()`의 결과를 기다린 뒤 다음 값을 읽는다. 어느 시점에 여러 작업을 먼저 시작할지는 별도의 실행 정책으로 정한다. [4장 작업 시작 시점 예제](https://github.com/marpple/multi-paradigm-programming/blob/70c00e248c93f901ffa06936439cfb38c10cf10c/apps/example/src/chapters/chapter-4/4-2/main.ts) · [동기·비동기 반복자 구현](https://github.com/marpple/multi-paradigm-programming/blob/70c00e248c93f901ffa06936439cfb38c10cf10c/apps/example/src/lib/fx4.ts) · [MDN Promise 생성자](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/Promise)
@@ -115,6 +184,38 @@ $$
 | 먼저 호출한 뒤 `Promise.all` | 배열을 만들 때 전부 시작 | 항목 수만큼 동시에 실행될 수 있으며, 결과 배열은 입력 순서를 따른다 |
 | 정해진 크기만큼 묶어서 시작 | 현재 묶음이 전부 끝나면 다음 묶음을 시작 | 가장 느린 작업이 끝날 때까지 빈 실행 자리가 생길 수 있다 |
 | 작업 풀 | 작업 하나가 끝나면 다음 작업으로 빈자리를 채움 | 동시 실행 상한, 결과 순서, 오류와 취소 시 처리 방침을 따로 정의한다 |
+
+작업 풀은 반복자의 "현재 위치를 기억한다"는 성질을 그대로 쓴다. 일꾼 여럿이 반복자 하나를 함께 읽으면 같은 작업을 두 번 집지 않는다. 책의 구현이 아닌 최소 예제다.
+
+```js
+async function pool(limit, tasks) {
+  const results = [];
+  const queue = tasks.entries(); // 일꾼들이 반복자 하나를 함께 쓴다
+  const worker = async () => {
+    for (const [i, task] of queue) results[i] = await task();
+  };
+  await Promise.all(Array.from({ length: limit }, worker));
+  return results;
+}
+
+let running = 0, peak = 0;
+const job = (name, ms) => async () => {
+  peak = Math.max(peak, ++running);
+  await new Promise((done) => setTimeout(done, ms));
+  running--;
+  return name;
+};
+
+console.log(await pool(2, [job("A", 60), job("B", 10), job("C", 10), job("D", 10)]));
+console.log("동시에 실행된 최대 개수:", peak);
+```
+
+```text
+[ 'A', 'B', 'C', 'D' ]
+동시에 실행된 최대 개수: 2
+```
+
+A가 60ms 동안 자리 하나를 쓰는 사이에 다른 일꾼이 B, C, D를 차례로 처리한다. 끝난 순서와 관계없이 결과는 입력 순서로 들어간다. 이 예제에는 오류 처리와 취소가 없으므로 작업 하나가 실패하면 전체가 실패로 끝나도 이미 시작한 작업은 계속될 수 있다.
 
 6장 `TaskRunner`는 첫 호출의 Promise를 저장하고 후속 호출에 같은 작업 결과를 돌려준다. 작업 목록의 생성에 지연 반복자를 쓰는 예제도 있다. 그 예제의 `runAll()`은 완료된 작업까지 배열에 누적하므로, 무한 입력에서는 최종 배열을 돌려줄 시점이 없고 누적 공간도 계속 늘 수 있다. 오류·취소는 별도다. `Promise.race`가 먼저 결과를 내도 나머지 I/O가 자동으로 취소되지는 않는다. `AbortSignal` 등 해당 I/O가 정한 취소 방법을 호출자와 실행기 사이에서 전달해야 한다. [6장 작업 풀 예제](https://github.com/marpple/multi-paradigm-programming/blob/70c00e248c93f901ffa06936439cfb38c10cf10c/apps/example/src/chapters/chapter-6/6-2/main.ts) · [MDN Promise.race](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/race)
 
@@ -160,3 +261,11 @@ pnpm -F example start --port 2118
 짧은 목록을 한 번 전부 바꾸고 끝나는 코드라면 배열 메서드와 단순한 루프만으로 소비 범위가 충분히 드러난다. 큰 입력이나 I/O에서 처음 몇 결과를 얻을 때에는 `take`와 `find`가 어디에서 순회를 끊는지, 두 번 순회할 수 있는지, 종료 시 입력 자원을 누가 닫는지가 중요해진다. 화면처럼 여러 단계에 걸쳐 상태가 유지되는 부분에서는 객체가 상태를 소유하고 콜백이 교체 가능한 정책을 표현할 수 있다. 클래스, 함수, 루프를 나누는 판단은 결국 **데이터를 누가 기억하고, 계산을 누가 시작하며, 어떤 조건에서 끝나는지**를 코드에서 읽을 수 있게 만드는 일이다.
 
 예제 코드는 MIT로, 공개 원고의 텍스트는 저장소 안내에 따라 CC BY-NC-SA로 제공된다. 본문의 설명과 실행 자료는 분석용으로 작성했다. [예제 코드 라이선스](https://github.com/marpple/multi-paradigm-programming/blob/70c00e248c93f901ffa06936439cfb38c10cf10c/apps/LICENSE_MIT_code.txt) · [저장소 라이선스 안내](https://github.com/marpple/multi-paradigm-programming/blob/70c00e248c93f901ffa06936439cfb38c10cf10c/README.md)
+
+## 참고
+
+- [marpple/multi-paradigm-programming 저장소](https://github.com/marpple/multi-paradigm-programming)
+- [한빛미디어 도서 소개](https://m.hanbit.co.kr/books/B5977685248?code=B5977685248)
+- [MDN 이터레이션 프로토콜](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols)
+- [MDN Iterator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator)
+- [FxTS 지연 평가 문서](https://fxts.dev/docs/lazy-evaluation/)
