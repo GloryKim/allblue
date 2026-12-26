@@ -46,6 +46,25 @@ flowchart LR
 
 예제는 직접 만든 일반 CommonJS 패키지다. `package.json`의 `main`은 `index.cjs`를 가리킨다. `index.cjs`는 로컬 `discount.cjs`를 불러 할인율을 확인한다. 이 작은 구조를 택하면 대상 파일, 정적으로 발견한 연결, 실제 실행에서 확인할 산술 규칙을 함께 읽을 수 있다.
 
+아래는 이 구조를 다시 적은 코드다. 당시 분석한 파일의 바이트까지 같다고 보장하지는 않으므로, 표의 AST 노드 수나 해시와 비교하는 용도로는 쓰지 않는다.
+
+```js
+// discount.cjs
+exports.discountRate = (quantity) => (quantity >= 5 ? 0.1 : 0);
+```
+
+```js
+// index.cjs
+const { discountRate } = require("./discount.cjs");
+
+function quote(quantity, unitPrice) {
+  const subtotal = quantity * unitPrice;
+  return subtotal - Math.floor(subtotal * discountRate(quantity));
+}
+
+module.exports = { quote };
+```
+
 | 확인한 값 | 소스 전체 | `index.cjs` 지정 |
 | --- | ---: | ---: |
 | 인벤토리의 관련 파일 | 3 | 3 |
@@ -59,6 +78,45 @@ flowchart LR
 | 내보낸 Evidence 번들 크기 | 138,330 B | 114,639 B |
 
 두 실행에서 `normalized_result.root_artifact_sha256`은 같은 `c33a8df9…8004b7f`였다. 진입점 분석에서도 `require("./discount.cjs")`가 로컬 파일로 연결된다는 추론을 찾았다. 이 연결의 Evidence는 `index.cjs` 1행, 열 25–50을 가리킨다. `state`는 `inferred`, `authority`는 `static-relationship-inference`, `confidence`는 `high`였다. 값의 흐름을 분석하지 못한 지점은 미확인으로 남았다. 진입점만 선택했을 때는 `incomplete-module` 이유가 붙은 의미 관계가 12건 생겼다. 파싱 실패 0과 범위 `partial`은 동시에 성립한다.
+
+#### 근거 레코드의 뼈대를 직접 만들어 보기
+
+"어느 파일의 어디를 보고 한 말인가"를 남기는 원리는 짧은 코드로 확인할 수 있다. 다음은 위의 `index.cjs`에서 로컬 모듈 호출을 찾아 위치와 파일 해시를 적는 예제다. 정규식으로 글자만 찾으므로 구문 트리를 쓰는 REA를 대신하지 못한다.
+
+```js
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+const file = "index.cjs";
+const source = readFileSync(new URL(file, import.meta.url), "utf8");
+const lines = source.split("\n");
+const evidence = [];
+
+lines.forEach((line, i) => {
+  for (const m of line.matchAll(/require\("(\.[^"]+)"\)/g)) {
+    evidence.push({
+      claim: `${file} → ${m[1]}`,
+      state: "inferred", // 글자로 찾은 관계이며 실행해 본 것은 아니다
+      at: { line: i + 1, columns: [m.index, m.index + m[0].length] },
+      sha256: createHash("sha256").update(source).digest("hex").slice(0, 12),
+    });
+  }
+});
+console.log(JSON.stringify(evidence, null, 2));
+```
+
+출력에서 핵심만 옮기면 다음과 같다.
+
+```json
+{
+  "claim": "index.cjs → ./discount.cjs",
+  "state": "inferred",
+  "at": { "line": 1, "columns": [25, 50] },
+  "sha256": "46490a18dc0b"
+}
+```
+
+파일이 한 글자라도 바뀌면 해시가 달라진다. 나중에 보고서를 읽는 사람은 **근거를 찾은 그 파일이 맞는지**부터 확인할 수 있다. `inferred`는 코드의 글자를 보고 추론했다는 뜻이며, 실제로 실행해 확인했다는 뜻이 아니다.
 
 범위 표시는 그래프와 요약 보기마다 붙는다. 전체 실행에서 **앱 그래프의 범위는 `complete`**였다. 같은 출력의 의미 관계 그래프 `semantic_graph.unknowns`에는 호출 결과와 같은 미확인 항목 28개가 남았다. 진입점 실행에서는 앱 그래프가 `partial`이어도 요약 보기의 범위는 `complete-within-view`로 반환됐다. 이 상태는 요청한 보기에서 해당하는 항목을 모두 반환했다는 뜻이다. 실제로 전체 소스 요약은 보기 항목 4개 중 4개, 진입점 요약은 3개 중 3개를 반환했다. 두 결과를 함께 보관할 때 그래프 범위, 의미 관계 미확인 항목, 보기 범위를 각각 읽어야 한다. [그래프 범위 정의](https://github.com/morluto/rea/blob/cfc4b8095c4595d9a7056068f4bb121b5589e2c3/docs/guides/javascript/javascript-application-graph.md)
 
@@ -83,6 +141,26 @@ $$
 | 5개 × 200센트 | 900센트 | 900센트 | 할인 시작 지점 |
 | 5개 × 199센트 | 896센트 | 896센트 | 995센트에서 내림한 할인액 99센트를 뺌 |
 
+같은 확인을 Node의 내장 테스트 도구로 적으면 다음과 같다.
+
+```js
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { quote } = require("./index.cjs");
+
+for (const [quantity, unitPrice, expected] of [
+  [4, 200, 800], // 할인 시작 직전
+  [5, 200, 900], // 할인 시작 지점
+  [5, 199, 896], // 할인액 99.5를 99로 내림
+]) {
+  test(`${quantity}개 × ${unitPrice}센트`, () => {
+    assert.equal(quote(quantity, unitPrice), expected);
+  });
+}
+```
+
+`node --test`로 실행하면 세 건이 모두 통과한다. `discount.cjs`의 `>= 5`를 `> 5`로 바꾸면 세 건 가운데 두 건이 실패한다. 할인 경계를 한 개만 잘못 옮겨도 5개짜리 입력이 잡아낸다. 4개와 6개만 시험했다면 이 실수를 놓쳤을 것이다.
+
 결과 파일에 세 입력과 기대값, 실제값을 보존했다. 수량·단가의 입력 검증, 음수, 큰 정수, 통화 처리 정책은 이 검증 범위 밖이다. 공개 배포품의 분석 결과도 같은 방식으로 읽을 수 있다. 소스에서 본 문법, 도구가 연결한 관계, 직접 넣은 입력의 결과는 서로 다른 근거를 가진다.
 
 ## 5. 어디까지 자동으로 받아들이고 어디서 확인해야 하나
@@ -103,3 +181,11 @@ REA는 호스트에서 분석을 실행한다. 연결된 에이전트가 받는 
 macOS 14 arm64에서 Node v24.22.3과 공식 npm 배포판 `rea-agents@7.2.0`을 사용했다. 패키지는 임시 경로에 설치했고 옵셔널 패키지와 설치 스크립트는 제외했다. 이 환경에서는 정적 분석에 쓰이는 로컬 Swift 보조 프로세스가 컴파일러 캐시에 접근할 수 있는 셸에서 두 실행이 완료됐다. CLI와 독립 Node 테스트를 직접 확인했으며 MCP 연결 및 네이티브 분석 백엔드는 문서와 소스 검토 범위다. [릴리스 설치와 체크아웃의 차이](https://github.com/morluto/rea/blob/cfc4b8095c4595d9a7056068f4bb121b5589e2c3/docs/getting-started/installation.md#released-package-and-main)
 
 정확한 답이 “함수 A가 B를 부른다”에서 끝나는 경우에도, **어느 앱의 어떤 위치에서 그 관계를 찾았고 어떤 경우에 그 실행을 확인했는지**를 알면 답을 버전 변경 이후에도 재검토할 수 있다. 이번 실험에서 입력 아티팩트가 같은 두 보고서의 범위가 달랐던 이유도 Evidence로 확인할 수 있었다.
+
+## 참고
+
+- [REA 저장소](https://github.com/morluto/rea)
+- [REA 시작 안내](https://rea.tools/get-started/)
+- [JavaScript·Electron 분석 가이드](https://rea.tools/guides/javascript/)
+- [`rea-agents` 7.2.0 릴리스](https://github.com/morluto/rea/releases/tag/rea-agents-7.2.0)
+- [Node.js 테스트 러너 문서](https://nodejs.org/api/test.html)
