@@ -8,6 +8,22 @@
 
 GitHub API에 기록된 저장소 생성 시각은 **2024년 10월 30일 02시 21분 12초 KST**다. 개발자가 남긴 역사에는 2023년 9월의 초기 구현이 등장하고, 공식 공개 글은 2026년 8월 31일에 게시됐다. 여기서 코드와 실행 결과의 기준은 이 세 시점과 별도로 고정한 커밋 `4b79d11c8ee9ea1010007a5b50a8dd6ad04f20b2`다. [GitHub 저장소 메타데이터](https://api.github.com/repos/tailscale/tailcat), [프로젝트 역사](https://github.com/tailscale/tailcat/blob/4b79d11c8ee9ea1010007a5b50a8dd6ad04f20b2/README.md#history), [검토 커밋](https://github.com/tailscale/tailcat/commit/4b79d11c8ee9ea1010007a5b50a8dd6ad04f20b2)
 
+| 시각 (KST) | 일어난 일 |
+| --- | --- |
+| 2023-09 | 개발 기록에 등장하는 초기 구현 |
+| 2024-10-30 02:21 | GitHub 저장소 생성 |
+| 2026-08-31 | Tailscale의 공식 공개 글 |
+
+### 먼저 알아둘 말
+
+| 용어 | 쉬운 설명 |
+| --- | --- |
+| NAT | 아파트 대표 번호와 비슷하다. 밖에서는 대표 번호만 보이므로 안쪽 집에 바로 전화할 수 없다 |
+| 중계 서버(DERP) | 두 사람이 모두 찾아갈 수 있는 만남의 장소. 암호화된 짐을 전달하지만 열어 보지는 못한다 |
+| WireGuard | 두 끝에서 데이터를 암호화하는 터널 방식 |
+| 사전 공유 키(PSK) | 두 쪽이 미리 나눠 갖는 비밀 값 |
+| 피어 | 연결된 상대 프로그램 |
+
 ## 1. 계정 대신 주소로 시작하는 연결
 
 보통 Tailscale에서 **제어 평면**은 사용자가 누구인지 확인하고, 어떤 장치가 서로 통신할 수 있는지 정하며, 피어가 연결에 필요한 정보를 받도록 조율한다. **데이터 평면**은 이 정보를 바탕으로 각 장치에서 패킷을 암호화하고 전송한다. Tailcat의 단위는 Go 라이브러리나 CLI가 연 리스너와 그 주소를 전달받은 클라이언트다. 서버와 클라이언트가 직접 접속 정보를 준비하며, 서버의 프로세스가 연결 요청을 받은 피어를 자신의 네트워크 맵에 등록한다. [Tailscale의 제어 평면과 데이터 평면](https://tailscale.com/docs/concepts/control-data-planes), [Tailcat 공개 발표](https://tailscale.com/blog/tailcat)
@@ -72,6 +88,56 @@ sequenceDiagram
 | 제거된 피어의 기존 TCP 세션 | 패킷이 폐기되고 상대에서 타임아웃을 기다릴 수 있다 |
 
 피어를 허용한다는 판단과 그 피어가 요청한 서비스 동작을 허용한다는 판단은 각각 관리할 수 있다. 팀 단위로 운영하면 주소 공유 채널, 허용 키의 소유자, 실제 제공하는 서비스 범위가 운영 기록에 남아야 한다. 공식 위협 모델은 Tailcat을 동일 사용자가 양쪽 끝을 운영하는 용도에서 출발한 실험 도구로 설명한다. 도구의 암호화 구현과 제공 서비스의 안전성은 각자의 근거로 평가할 일이다. [권한 회수 계약](https://github.com/tailscale/tailcat/blob/4b79d11c8ee9ea1010007a5b50a8dd6ad04f20b2/tailcat.go#L1047-L1063), [허용과 회수 테스트](https://github.com/tailscale/tailcat/blob/4b79d11c8ee9ea1010007a5b50a8dd6ad04f20b2/tailcat_test.go#L469-L638), [공식 위협 모델](https://github.com/tailscale/tailcat/blob/4b79d11c8ee9ea1010007a5b50a8dd6ad04f20b2/SECURITY.md#threat-model)
+
+### 주소의 성질과 회수 순서를 모형으로 보기
+
+두 가지를 짧은 Python 모형으로 확인할 수 있다. 하나는 Base64가 암호가 아니라는 점, 다른 하나는 허용 목록에서 지우는 것만으로는 접속이 끊기지 않는다는 점이다. Tailcat의 코드가 아니며 네트워크도 쓰지 않는다. 형식은 CBOR 대신 JSON으로 바꿨다.
+
+```python
+import base64, json, secrets
+
+def encode(info):
+    raw = json.dumps(info).encode()              # 실제 Tailcat은 CBOR를 쓴다
+    return "demo" + base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+def decode(address):
+    body = address[len("demo"):]
+    return json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
+
+address = encode({"region": 1, "server_key": "public-demo", "psk": secrets.token_hex(8)})
+print("주소만으로 읽은 항목:", sorted(decode(address)))
+print("사전 공유 키가 그대로 나오는가:", len(decode(address)["psk"]) == 16)
+
+class Listener:
+    def __init__(self, allowed):
+        self.allowed, self.peers = set(allowed), set()
+
+    def meow(self, key):                          # 발견 메시지를 받았을 때
+        if key in self.peers or key in self.allowed:
+            self.peers.add(key)
+            return "연결"
+        return "응답 없음"
+
+    def disconnect(self, key):
+        self.peers.discard(key)
+
+server = Listener({"laptop"})
+print("첫 접속:", server.meow("laptop"))
+server.allowed.discard("laptop")
+print("목록에서만 삭제:", server.meow("laptop"))
+server.disconnect("laptop")
+print("연결도 끊은 뒤:", server.meow("laptop"))
+```
+
+```text
+주소만으로 읽은 항목: ['psk', 'region', 'server_key']
+사전 공유 키가 그대로 나오는가: True
+첫 접속: 연결
+목록에서만 삭제: 연결
+연결도 끊은 뒤: 응답 없음
+```
+
+주소를 받은 사람은 별도의 열쇠 없이 안의 비밀 값을 읽는다. 주소를 메신저 단체방이나 이슈 게시판에 붙이면 비밀번호를 붙인 것과 같다. 회수할 때는 **허용 목록에서 먼저 지우고, 그다음 연결을 끊는다.** 순서를 바꾸면 끊긴 상대가 그 사이에 다시 들어올 수 있다.
 
 ## 5. 직접 경로와 브라우저 중계로 보는 성능 차이
 
