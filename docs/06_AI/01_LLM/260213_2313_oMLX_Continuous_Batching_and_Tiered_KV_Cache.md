@@ -115,7 +115,7 @@ SSD 복원이 유리하려면 대략 `블록 읽기 + KV 재구성`의 시간보
 서버가 동시에 처리한 요청 묶음의 전체 처리량을 비교하려면
 
 $$
-X_{\mathrm{total}}=\frac{\sum_i N_{\mathrm{output},i}}{t_{\mathrm{last\,end}}-t_{\mathrm{first\,start}}}
+X_{\mathrm{total}}=\frac{\sum_i N_{\mathrm{output},i}}{t_{\mathrm{last\thinspace end}}-t_{\mathrm{first\thinspace start}}}
 $$
 
 처럼 전체 경과 시간을 쓰는 계산과, 모든 요청이 프리필을 끝낸 뒤의 **동시 디코드 창**만 사용하는 계산을 구별해야 한다. oMLX 소스의 배치 벤치마크는 후자의 창에서 출력한 토큰만 세는 TG 경로를 갖는다. 먼저 시작한 요청이 이미 끝났다면 그 경우가 완전한 병렬 생성을 표방하지 않도록 경고한다. 지표 이름과 함께 창의 경계를 적어야 외부 API와 비교할 때 의미가 유지된다. [단일 요청 및 배치 지표 계산](https://github.com/jundot/omlx/blob/ac72c2f80a8d4d4888c8d7765382e117b39c8361/omlx/admin/benchmark.py#L1452)
