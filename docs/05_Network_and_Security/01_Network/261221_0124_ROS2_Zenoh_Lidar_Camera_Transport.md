@@ -111,16 +111,7 @@ python -m pip install dora-rs==1.2.0 pyarrow==20.0.0
 dora --version
 ```
 
-두 PC의 `/opt/dora-lab`에 중계 스크립트 `dora_trial.py`와 아래 `config.json`을 두고, 수집 PC에는 데이터플로 `dora-relay.yml`을 둔다. 두 파일은 실험용으로 작성한 코드이며 이 저장소에는 포함하지 않았다. 실제 토픽명에 맞춰 설정을 바꾼다. 파일을 다른 경로에 두었다면 YAML의 `path`와 `DORA_TRIAL_CONFIG`가 그 경로를 가리키게 한다.
-
-```json
-{
-  "camera_topic": "/camera/image_raw",
-  "lidar_topic": "/lidar/points",
-  "qos": "reliable",
-  "depth": 5
-}
-```
+중계 구성은 두 노드로 이뤄진다. 수집 PC의 노드는 ROS 2 토픽을 구독해 Dora 채널로 넘기고, 처리 PC의 노드는 받은 데이터를 다시 ROS 2 토픽으로 발행한다. 토픽명은 장치에 맞추며, 실험에서는 QoS `reliable`과 큐 깊이 5를 사용했다.
 
 **수집 PC의 코디네이터 터미널**에서 실행한다. 아래 예시의 수집 PC와 처리 PC 주소는 각각 `192.168.0.10`과 `192.168.0.20`이다.
 
@@ -149,10 +140,10 @@ dora daemon --coordinator-addr 192.168.0.10 --machine-id processing \
   --zenoh-no-multicast
 ```
 
-두 데몬이 연결되면 수집 PC의 새 터미널에서 그래프를 시작한다.
+두 데몬이 연결되면 수집 PC의 새 터미널에서 그래프를 시작한다. `dataflow.yml`은 위 두 중계 노드를 각 machine-id에 배치해 직접 작성한 데이터플로 파일이다.
 
 ```bash
-dora start --coordinator-addr 192.168.0.10 /opt/dora-lab/dora-relay.yml --attach
+dora start --coordinator-addr 192.168.0.10 ./dataflow.yml --attach
 ```
 
 이 실험의 ROS 중계는 수집 PC에서 직렬화된 ROS 메시지 바이트를 Arrow 바이트 배열에 담고, 처리 PC에서 그 바이트를 ROS로 재발행한다. 수집·처리 PC에 서로 다른 ROS 도메인을 부여했으므로 실제 PC 간 전달은 Dora 데몬이 담당한다. 현장에서는 다른 ROS 노드와 도메인 및 QoS를 맞춘다. Dora의 공식 YAML ROS 2 브리지는 타입 정보를 이용해 CDR과 Arrow 구조체 사이를 변환하는 별도 구성이다. [Dora ROS 2 브리지](https://github.com/dora-rs/dora/blob/v1.2.0/docs/ros2-bridge.md)
