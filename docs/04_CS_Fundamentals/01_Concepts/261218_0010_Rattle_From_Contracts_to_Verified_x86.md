@@ -6,6 +6,17 @@
 
 GitHub 저장소 등록은 **2026년 12월 18일 00시 10분 54초 KST**다. 초기 공개 커밋 `3237c1496bb7`을 가리키는 `main` 브랜치 생성 활동은 같은 날 **03시 59분 46초 KST**에 기록됐다. 파일명은 저장소 등록 시각을 따른다. Anthropic은 이 저장소를 Apache 2.0 기반 연구 프리뷰로 공개했다. 검토 기준은 해당 초기 공개 커밋이다. [GitHub 저장소 메타데이터](https://api.github.com/repos/anthropics/rattle) · [브랜치 생성 기록](https://api.github.com/repos/anthropics/rattle/activity?direction=asc) · [Initial release 커밋](https://github.com/anthropics/rattle/commit/3237c1496bb7566637d2bacf51c67d8c984d4e56)
 
+### 먼저 알아둘 말
+
+| 용어 | 쉬운 설명 |
+| --- | --- |
+| 계약 | 함수를 부르는 쪽과 만드는 쪽의 약속. 부르기 전의 조건이 `requires`, 끝난 뒤의 약속이 `ensures`다 |
+| 증명 의무 | 약속이 지켜진다는 것을 보이기 위해 풀어야 할 문제 |
+| 커널 | 증명이 맞는지 마지막으로 채점하는 작은 프로그램 |
+| MIR | 소스와 기계어 사이의 중간 표현. 사람이 쓴 코드를 단순한 동작으로 풀어 쓴 것 |
+| 정제 | 실행 파일이 하는 모든 행동이 MIR에서 허용한 행동 안에 있다는 관계 |
+| 부트스트랩 | 컴파일러를 그 컴파일러 자신으로 다시 만드는 과정 |
+
 ## 1. Rattle, AnTT, x86 모델이 맡는 일
 
 | 구성요소 | 들어가는 것 | 결과와 역할 |
@@ -57,6 +68,48 @@ u + 1 \le L \le 255.
 $$
 
 여기서 $u$는 현재 좌석 수, $L$은 정원이다. $L=8$과 $u=7$을 대입하면 결과는 $8$이다. 따라서 후조건에서 $u+1<L$을 요구하면 마지막 한 자리를 허용한다는 요구사항과 충돌한다. `ensures`가 충분히 강한지 검토하는 일이 중요한 이유다. 자리를 하나 예약한다는 약속에는 정확히 한 자리 증가하는 조건과 정원 이하라는 조건이 둘 다 들어 있다.
+
+### 계약의 세기를 직접 비교하기
+
+`u8`은 256가지 값뿐이라 이 함수는 가능한 입력을 모두 넣어 볼 수 있다. 다음 Python 예제는 전제를 만족하는 모든 입력에서 계약을 확인한다. Rattle을 실행한 것이 아니라 계약의 의미를 살펴보는 모형이다.
+
+```python
+def reserve_one(used, limit):
+    return used + 1
+
+def check(ensures):
+    """requires를 만족하는 모든 u8 입력에서 ensures를 확인한다"""
+    count = 0
+    for limit in range(256):
+        for used in range(256):
+            if not used < limit:        # requires { used < limit }
+                continue
+            count += 1
+            result = reserve_one(used, limit)
+            if not (0 <= result <= 255 and ensures(used, limit, result)):
+                return f"반례 used={used}, limit={limit}, result={result}"
+    return f"{count:,}개 입력 모두 통과"
+
+print("원래 계약:  ", check(lambda u, l, r: r == u + 1 and r <= l))
+print("너무 강한 계약:", check(lambda u, l, r: r == u + 1 and r < l))
+print("너무 약한 계약:", check(lambda u, l, r: r <= l))
+
+reserve_one = lambda used, limit: used      # 자리를 늘리지 않는 잘못된 구현
+print("잘못된 구현 + 약한 계약:", check(lambda u, l, r: r <= l))
+print("잘못된 구현 + 원래 계약:", check(lambda u, l, r: r == u + 1 and r <= l))
+```
+
+```text
+원래 계약:   32,640개 입력 모두 통과
+너무 강한 계약: 반례 used=0, limit=1, result=1
+너무 약한 계약: 32,640개 입력 모두 통과
+잘못된 구현 + 약한 계약: 32,640개 입력 모두 통과
+잘못된 구현 + 원래 계약: 반례 used=0, limit=1, result=0
+```
+
+마지막 두 줄이 중요하다. 자리를 하나도 늘리지 않는 잘못된 구현도 "정원을 넘지 않는다"는 약한 계약은 통과한다. **검증을 통과했다는 말은 계약에 적은 만큼만 옳다는 뜻이다.**
+
+입력이 `u64` 두 개라면 조합이 $2^{128}$개라 모두 넣어 볼 수 없다. 이때 필요한 것이 식의 성질로 모든 경우를 한꺼번에 다루는 증명이다.
 
 `ensures`는 함수가 반환했을 때의 명제다. `#[total]`은 패닉 없이 종료한다는 요구도 더하며, 프로젝트 문서의 종료 보장은 스레드가 영구히 굶지 않는 조건과 자원 한계를 전제로 읽어야 한다. 가변 참조에는 `old`와 `new`를 써서 빌림 전후의 값을 적을 수 있다. 반복문이라면 각 반복에서 유지되는 **루프 불변식**이, 종료까지 요구하는 경우에는 매 반복 감소하는 척도가 증명의 근거가 된다. [Rattle 언어 가이드](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md) · [보장과 실행 환경](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md)
 
