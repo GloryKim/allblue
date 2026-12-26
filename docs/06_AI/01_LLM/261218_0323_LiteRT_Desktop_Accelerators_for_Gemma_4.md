@@ -128,6 +128,39 @@ $$
 
 속도가 일정하다는 가정에서 **출력이 약 460토큰을 넘으면 GPU가 먼저 끝난다.** 반면 에너지는 요약 1회에 약 92.5% 적다($1-22.6/300.3$). 짧은 요약·분류를 자주 하는 배터리 기기라면 NPU, 긴 글 생성이라면 GPU가 유리할 수 있다.
 
+출력 길이를 바꿔 가며 계산하면 선택 기준이 더 잘 보인다.
+
+```python
+GPU = {"first": 7.42, "decode": 77.8}
+NPU = {"first": 3.10, "decode": 45.0}
+
+def total(device, output, first=None):
+    return (device["first"] if first is None else first) + output / device["decode"]
+
+for output in (32, 128, 461, 1000, 2000):
+    g, n = total(GPU, output), total(NPU, output)
+    print(f"출력 {output:>5}토큰  GPU {g:5.1f}초  NPU {n:5.1f}초  먼저 끝남: "
+          f"{'비슷' if abs(g - n) < 0.05 else 'GPU' if g < n else 'NPU'}")
+
+# 배터리 50Wh를 요약에만 쓴다고 가정
+for name, joule in (("GPU", 300.3), ("NPU", 22.6)):
+    print(name, f"{50 * 3600 / joule:,.0f}회")
+```
+
+```text
+출력    32토큰  GPU   7.8초  NPU   3.8초  먼저 끝남: NPU
+출력   128토큰  GPU   9.1초  NPU   5.9초  먼저 끝남: NPU
+출력   461토큰  GPU  13.3초  NPU  13.3초  먼저 끝남: 비슷
+출력  1000토큰  GPU  20.3초  NPU  25.3초  먼저 끝남: GPU
+출력  2000토큰  GPU  33.1초  NPU  47.5초  먼저 끝남: GPU
+GPU 599회
+NPU 7,965회
+```
+
+50Wh는 계산을 위해 정한 배터리 용량이고, 요약 에너지는 위 표의 값이다. 화면과 다른 부품의 전력은 뺐으므로 실제 횟수는 더 적다. 자동차에 비유하면 GPU는 빠르지만 연료를 많이 쓰는 차, NPU는 출발이 빠르고 연비가 좋지만 최고 속도가 낮은 차다.
+
+같은 문서에 질문을 이어서 한다면 계산이 달라진다. 앞의 문서를 다시 읽지 않아도 되므로 첫 토큰 시간의 차이가 줄고, 디코드가 빠른 GPU가 유리해질 수 있다.
+
 요구 사항: macOS 27+, Apple silicon, Python 3.11+. M4 첫 컴파일은 4K 모델 약 27초, 32K 모델 약 149초다. 비전 인코더는 GPU, 오디오는 CPU에서 돈다. [문서](https://developers.google.com/edge/litert/next/litert_lm_npu)
 
 ```bash
@@ -169,7 +202,7 @@ Hacker News에서는 작은 Gemma 모델이 파인튜닝용으로 저평가됐�
 
 ## 검토 범위
 
-2026년 12월 26일에 블로그, 문서, 릴리스, 그래프 원본을 확인했다. 설치·실행은 하지 않았고 모든 벤치마크는 Google 내부 측정이며 독립 재현은 찾지 못했다. GeekNews 본문 전체와 댓글은 확인하지 못했다.
+2026년 12월 26일에 블로그, 문서, 릴리스, 그래프 원본을 확인했다. LiteRT를 설치하거나 실행하지 않았고, 4.1절의 Python 계산만 실행했다. 모든 벤치마크는 Google 내부 측정이며 독립 재현은 찾지 못했다. GeekNews 본문 전체와 댓글은 확인하지 못했다.
 
 ## 참고
 
