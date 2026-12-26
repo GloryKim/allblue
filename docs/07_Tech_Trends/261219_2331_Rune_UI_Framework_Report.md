@@ -4,6 +4,31 @@
 
 **Rune은 Anomaly가 만든 MIT 라이선스의 Rust UI 프레임워크다.** OpenCode는 2026년 12월 17일 공개한 2.6.0에서 데스크톱과 `opencode serve`의 내장 웹 UI를 Rune으로 다시 구현했다. 데스크톱에서는 Rust 네이티브 앱이 화면을 직접 그리고, 웹에서는 공유 Rust UI 코드를 WebAssembly로 실행한다. 두 클라이언트는 OpenCode 서버에 연결해 세션과 에이전트 기능을 사용한다. 이번 전환의 중심은 코딩 에이전트의 화면을 그리는 방식과 클라이언트의 배포 구조다. [Rune 공식 저장소](https://github.com/anomalyco/rune) · [OpenCode 2.6.0 공식 변경 기록](https://opencode.ai/changelog/v2.6.0) · [전환 PR #70567](https://github.com/anomalyco/opencode/pull/70567)
 
+| 시각 (KST) | 일어난 일 |
+| --- | --- |
+| 2026-10-22 14:51 | `anomalyco/rune` 저장소 생성 |
+| 2026-11-05 02:45 | 실험용 클라이언트 `opencode-rune` 저장소 생성 |
+| 2026-12-13 19:09 | OpenCode 본 저장소에 전환 PR #70567 병합 |
+| 2026-12-16 | `opencode-rune` 보관 처리 |
+| 2026-12-17 17:44 | OpenCode 2.6.0 공개 |
+| 2026-12-18 20:30 | 2.6.4 공개. 웹의 JSPI 요구 사항 제거 |
+
+![Rune으로 만든 어두운 테마의 설정 화면. 테마 선택, 강조 색, 스위치, 속도 조절 막대가 보인다](https://raw.githubusercontent.com/anomalyco/rune/fe9b5cfd5409a32d66958d3ecad4645197ae2c75/demo/settings-dark.png)
+
+*Rune 저장소의 설정 화면 예제. 스위치와 글자까지 웹 브라우저 없이 Rune이 그린다. 출처: [Rune](https://github.com/anomalyco/rune)*
+
+### 먼저 알아둘 말
+
+| 용어 | 쉬운 설명 |
+| --- | --- |
+| Electron | 앱마다 Chromium 브라우저를 함께 넣어 웹 화면을 데스크톱 앱처럼 보여 주는 방식 |
+| 네이티브 렌더링 | 브라우저를 거치지 않고 앱이 그래픽 장치에 직접 그리는 방식 |
+| WebAssembly | Rust 같은 언어로 만든 프로그램을 브라우저에서 실행하는 형식 |
+| 요소 트리 | 화면을 "상자 안에 글자와 버튼" 같은 포함 관계로 적은 구조 |
+| 접근성 트리 | 화면 읽기 프로그램에 "이것은 켜진 스위치"라고 알려 주는 별도의 구조 |
+
+브라우저는 글자 선택, 입력기, 화면 읽기 지원을 오랫동안 갖춰 왔다. 브라우저를 빼면 시작이 가벼워지는 대신 **이런 기능을 프레임워크가 직접 맡아야 한다.** 뒤에 나오는 접근성과 입력 지연 보고도 이 관점에서 읽을 수 있다.
+
 ## Rune은 화면을 어떻게 그리나
 
 Rune 앱은 현재 상태를 받는 Rust 함수에서 `El` 요소 트리를 만든다. 예를 들어 버튼을 누르면 핸들러가 상태를 바꾸고, Rune이 뷰를 다시 평가해 목표 위치와 스타일을 계산한다. 개발자가 부여한 `.key(...)`는 업데이트 전후에 같은 요소를 식별하는 데 쓰인다. 런타임은 계산된 트리를 유지하며, 애니메이션 중에는 보존한 스프링 상태를 매 프레임 진행할 수 있다. 버튼의 목표 위치가 한 번 정해지면 이동 중인 매 프레임마다 뷰 함수를 호출할 필요가 없다. [Rune 코어 API 문서](https://github.com/anomalyco/rune/blob/dev/crates/rune/README.md) · [Rune 프레임 처리 구조](https://github.com/anomalyco/rune/blob/dev/ARCHITECTURE.md#one-frame-os-event-to-present)
@@ -22,6 +47,66 @@ flowchart LR
   web --> scr
   ev["입력 이벤트"] -->|"핸들러가 상태 변경"| st
 ```
+
+### 코드로 보기
+
+다음은 Rune의 `hello` 예제에서 스위치 부분을 줄여 옮긴 것이다. 원본은 MIT 라이선스다.
+
+```rust
+fn view(s: &State, _: &mut Cx<State>) -> El {
+    let t = tok::theme(true);
+    let knob = el().key("knob").size(18.0, 18.0).radius(9.0).fill(t.knob)
+        .absolute(if s.on { 18.0 } else { 2.0 }, 2.0);
+    let switch = el().key("switch").role("switch").label("Lights")
+        .checked(s.on).focusable(true).size(38.0, 22.0).radius(11.0)
+        .fill(if s.on { tok::accent(0, true) } else { t.control_off })
+        .motion(motion::SNAPPY)
+        .on_press(|s: &mut State| s.on = !s.on)
+        .child(knob);
+    col().w_full().h_full().center().child(switch)
+}
+```
+
+손잡이의 목표 위치는 꺼짐일 때 2, 켜짐일 때 18이다. 코드에는 중간 위치가 없다. `.role`, `.label`, `.checked`는 눈에 보이는 모양이 아니라 화면 읽기 프로그램에 전달할 의미다. [hello 예제 원본](https://github.com/anomalyco/rune/blob/fe9b5cfd5409a32d66958d3ecad4645197ae2c75/examples/hello/src/main.rs)
+
+중간 위치는 스프링 계산이 채운다. 현재 위치를 $x$, 속도를 $v$, 목표를 $x^*$라 하면 가속도는 다음과 같다. $k$는 당기는 힘, $c$는 멈추게 하는 힘이다.
+
+$$
+a = k\,(x^* - x) - c\,v
+$$
+
+이 구조를 작은 JavaScript 모형으로 옮기면 화면 함수를 몇 번 부르는지 셀 수 있다. Rune의 구현이 아니며 $k$와 $c$도 설명을 위해 정한 값이다.
+
+```js
+let viewCalls = 0;
+const view = (state) => { viewCalls++; return { knob: state.on ? 18 : 2 }; };
+
+const state = { on: false };
+let target = view(state);               // 목표 위치 계산
+const knob = { x: target.knob, v: 0 };  // key "knob"으로 유지되는 값
+
+state.on = true;                        // 버튼을 눌러 상태가 바뀜
+target = view(state);                   // 화면 함수는 이때 한 번 더 실행
+
+const stiffness = 400, damping = 40, dt = 1 / 120;
+const path = [];
+for (let frame = 0; frame <= 60; frame++) {
+  if (frame % 12 === 0) path.push(knob.x.toFixed(1));
+  knob.v += (stiffness * (target.knob - knob.x) - damping * knob.v) * dt;
+  knob.x += knob.v * dt;
+}
+console.log("손잡이 위치:", path.join(" → "));
+console.log("그린 프레임: 61, view 호출:", viewCalls);
+```
+
+```text
+손잡이 위치: 2.0 → 12.1 → 16.5 → 17.6 → 17.9 → 18.0
+그린 프레임: 61, view 호출: 2
+```
+
+프레임 61개를 그리는 동안 화면 함수는 처음과 버튼을 누른 순간, 두 번만 실행됐다. `.key("knob")`은 새 트리의 손잡이가 조금 전의 그 손잡이라는 것을 알려 현재 위치와 속도를 이어 가게 한다.
+
+### 구성 요소별 역할
 
 | 구성 | 역할 |
 | --- | --- |
@@ -114,4 +199,13 @@ flowchart TB
 
 ## 검토 범위
 
-공식 2.6.0 릴리스 노트를 중심으로 Rune 문서, 저장소 통합 PR, 공개 벤치마크 원자료, 2.6.4 변경 기록을 대조했다. 로컬에서는 2.4.5 체크아웃의 커밋과 데스크톱 의존성을 읽었다. 이 Mac에서 2.6.x를 빌드하거나 실행하는 검증과 독립 성능 측정은 이번 조사 범위 밖이다.
+공식 2.6.0 릴리스 노트를 중심으로 Rune 문서, 저장소 통합 PR, 공개 벤치마크 원자료, 2.6.4 변경 기록을 대조했다. 로컬에서는 2.4.5 체크아웃의 커밋과 데스크톱 의존성을 읽었다. 이 Mac에서 2.6.x를 빌드하거나 실행하는 검증과 독립 성능 측정은 이번 조사 범위 밖이다. Rust 예제는 공식 코드를 읽고 줄여 옮긴 것으로 빌드하지 않았고, 스프링을 설명하는 JavaScript 모형만 실행했다.
+
+## 참고
+
+- [Rune 저장소](https://github.com/anomalyco/rune)
+- [Rune 아키텍처 문서](https://github.com/anomalyco/rune/blob/dev/ARCHITECTURE.md)
+- [OpenCode 2.6.0 변경 기록](https://opencode.ai/changelog/v2.6.0)
+- [OpenCode 2.6.4 변경 기록](https://opencode.ai/changelog/v2.6.4)
+- [OpenCode 전환 PR #70567](https://github.com/anomalyco/opencode/pull/70567)
+- [OpenCode 2.6의 데스크톱과 웹 전환을 다룬 글](261218_0140_OpenCode_2.6_Rune_Desktop_and_Web.md)
