@@ -69,7 +69,7 @@ $$
 마지막으로 선형 블렌드 스키닝(LBS)으로 자세를 입힌다. 각 정점은 여러 관절 변환의 가중 평균을 따라간다.
 
 $$
-v_i = \sum_{k=1}^{K} \mathcal{H}^{-1}\!\left(W_{k,i}\,X_k\,\mathcal{H}(V_{B,i})\right)
+v_i = \sum_{k=1}^{K} \mathcal{H}^{-1}\negthinspace \left(W_{k,i}\thinspace X_k\thinspace \mathcal{H}(V_{B,i})\right)
 $$
 
 $\beta$는 신원, $\phi$는 표정 계수, $X_k$는 관절 변환, $W$는 스키닝 가중치, $\mathcal{H}$는 동차 좌표 변환이다. $T, I, E, Q$는 데이터에서 학습하고, $W$와 관절 연결 구조는 아티스트가 설계했다. 모든 값이 0이면 중립 표정이 된다.
