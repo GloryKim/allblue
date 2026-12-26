@@ -6,6 +6,22 @@ Mistral이 공개한 Nano 프리뷰는 전체 952억 파라미터 중 토큰마�
 
 저장소 생성 시각은 2026년 12월 18일 19:16:36 KST, GitHub 활동 기록의 초기 `main` 브랜치 생성은 같은 날 19:22:37 KST다. 원문의 메모리 설명과 107.92 tok/s 실험은 초기 README에 있고, 후속 README와 측정 기록은 다양한 산문에서 108.2 tok/s를 보고한다. 아래 비교에는 두 실험의 조건을 함께 적었다. [저장소 메타데이터](https://api.github.com/repos/V3sr/chonk.cpp) · [초기 브랜치 활동](https://api.github.com/repos/V3sr/chonk.cpp/activity?per_page=100) · [초기 README](https://github.com/V3sr/chonk.cpp/blob/ca3791c8ed6a1dcf0ba02465feb3cd3e13e04a64/README.md#how-the-model-fits) · [분석 기준 README](https://github.com/V3sr/chonk.cpp/blob/9a7d4179e508c9cfa51ef73948b53cfb392d0a4d/README.md)
 
+| 시각 (KST) | 일어난 일 |
+| --- | --- |
+| 2026-12-18 19:16 | chonk.cpp 저장소 생성 |
+| 2026-12-18 19:22 | 초기 `main` 브랜치 생성 |
+| 2026-12-19 | 이 글의 소스 검토와 CPU 테스트 |
+
+### 먼저 알아둘 말
+
+| 용어 | 쉬운 설명 |
+| --- | --- |
+| 95B / 6.7B | 책 전체 분량과 한 번에 펼치는 분량의 차이. 펼치는 쪽은 적어도 책은 모두 갖고 있어야 한다 |
+| PCIe | 시스템 메모리와 그래픽카드를 잇는 통로 |
+| 프리페치 | 필요할 것을 미리 옮겨 두는 일 |
+| 드래프트 | 다음 단어를 미리 짐작하는 작은 모델 |
+| tok/s | 1초에 처리하는 토큰 수 |
+
 ## 1. 95B 모델의 계산량과 저장 공간은 따로 계산한다
 
 전문가 혼합 모델(MoE)은 각 토큰을 처리할 때 라우터가 여러 전문가 중 일부를 선택한다. 각 전문가는 층 안의 피드포워드 계산 블록이다. 선택된 전문가의 출력은 라우팅 가중치에 따라 합쳐지고, 공유 전문가와 같은 공통 경로도 실행된다. 토큰마다 활성 파라미터가 전체의 약 7%여도 입력에 따라 호출되는 전문가가 달라지므로 추론 시스템에는 모든 가중치를 읽어 올 경로가 필요하다. [Nano 모델 카드](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) · [llama.cpp 모델 지원 변경](https://github.com/ggml-org/llama.cpp/pull/35028)
@@ -46,6 +62,49 @@ flowchart LR
 ```
 
 복사와 다른 연산이 완전히 겹치는 단순 모델에서는 두 시간의 합 대신 큰 쪽에 가깝게 걸린다. 실제로 GPU가 소비하려는 시각까지 복사가 얼마나 남았는지가 중요하다. 초기 v1 측정에서는 적중률이 같은 85.24%에서 프리페치를 켜고 디코드를 62.95에서 69.64 tok/s로 높였다. 장문 입력에서는 한 마이크로배치에 쓰는 전문가의 합집합이 커지므로, v1.1은 프리필 중 필요한 전문가 가중치를 선별해서 전송하는 경로도 넣었다. [초기 프리페치 비교](https://github.com/V3sr/chonk.cpp/blob/ca3791c8ed6a1dcf0ba02465feb3cd3e13e04a64/docs/receipts/rtx3090_abc_mtp_receipt.json) · [v1.1 패치](https://github.com/V3sr/chonk.cpp/blob/9a7d4179e508c9cfa51ef73948b53cfb392d0a4d/release_bundle/chonk-v1.1.patch)
+
+### 겹치기의 이득과 총 대기 시간 계산하기
+
+첫 번째 계산은 복사를 다른 연산과 겹쳤을 때의 층 시간이고, 두 번째는 5장의 32K 비교표에 출력 길이를 넣은 총시간이다. 층 시간의 숫자는 설명을 위해 정했고, 처리 속도는 공개 기록의 값이다.
+
+```python
+def layer_time(compute, expert, copy, overlap):
+    """층 하나의 시간(ms). compute는 복사와 겹칠 수 있는 연산"""
+    before = max(compute, copy) if overlap else compute + copy
+    return before + expert
+
+for copy in (0.02, 0.10, 0.30):
+    a = layer_time(0.12, 0.06, copy, False)
+    b = layer_time(0.12, 0.06, copy, True)
+    print(f"복사 {copy:.2f} ms: 차례로 {a:.2f}  겹치기 {b:.2f}  {a / b:.2f}배")
+
+rates = {"기본 llama.cpp": (852.2, 35.1), "chonk v1": (412.5, 67.6), "chonk v1.1": (1625.4, 79.3)}
+for output in (128, 2048):
+    print(f"\n입력 32,512 + 출력 {output:,}")
+    for name, (prefill, decode) in rates.items():
+        p, d = 32512 / prefill, output / decode
+        print(f"  {name:<14} 읽기 {p:5.1f}초 + 쓰기 {d:5.1f}초 = {p + d:5.1f}초")
+```
+
+```text
+복사 0.02 ms: 차례로 0.20  겹치기 0.18  1.11배
+복사 0.10 ms: 차례로 0.28  겹치기 0.18  1.56배
+복사 0.30 ms: 차례로 0.48  겹치기 0.36  1.33배
+
+입력 32,512 + 출력 128
+  기본 llama.cpp   읽기  38.2초 + 쓰기   3.6초 =  41.8초
+  chonk v1       읽기  78.8초 + 쓰기   1.9초 =  80.7초
+  chonk v1.1     읽기  20.0초 + 쓰기   1.6초 =  21.6초
+
+입력 32,512 + 출력 2,048
+  기본 llama.cpp   읽기  38.2초 + 쓰기  58.3초 =  96.5초
+  chonk v1       읽기  78.8초 + 쓰기  30.3초 = 109.1초
+  chonk v1.1     읽기  20.0초 + 쓰기  25.8초 =  45.8초
+```
+
+복사가 다른 연산보다 짧으면 완전히 숨길 수 있고, 길면 남는 만큼 기다린다. 그래서 이득은 복사 시간이 커질수록 계속 늘지 않는다.
+
+두 번째 결과에서는 v1의 약점이 보인다. 디코드가 기본 엔진보다 두 배 가까이 빨랐지만 입력을 읽는 속도가 느려, 긴 입력에서는 **전체 시간이 오히려 더 길다.** 문서를 넣고 짧게 답을 받는 일이라면 디코드보다 프리필 속도를 먼저 봐야 한다. 출력이 길어져도 속도가 일정하다는 가정이 들어 있다.
 
 ## 3. MTP-2가 더 많은 토큰을 확정하려면 상태를 되돌릴 수 있어야 한다
 
