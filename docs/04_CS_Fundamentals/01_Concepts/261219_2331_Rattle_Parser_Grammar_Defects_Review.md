@@ -24,6 +24,18 @@ Modestas Valauskas는 Anthropic의 Rust 계열 언어 Rattle 연구 프리뷰에
 
 Anthropic이 공개한 컴파일러 검증에서 프로그램의 계약은 중간 표현(MIR)에 대해 증명된다. 검증된 백엔드는 MIR을 실행 파일로 변환할 때 의미가 보존됨을 증명한다. 공식 문서는 소스 코드에서 MIR로 변환하는 프런트엔드의 정확성을 신뢰 기반에 포함한다. 따라서 보장 범위를 읽을 때는 문법 명세에 대한 파서의 일치 여부와 MIR에서 기계어까지의 의미 보존이 각각 어디서 시작하는지 확인해야 한다. [Rattle 공식 개요](https://github.com/anthropics/rattle#overview) · [공식 위협 모델](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md#what-is-trusted)
 
+```mermaid
+flowchart LR
+  src["Rattle 소스"] --> parse["파서"]
+  parse --> fe["프런트엔드<br/>소스에서 MIR로 변환"]
+  fe --> mir["MIR<br/>프로그램 계약을 증명"]
+  mir --> be["검증된 백엔드<br/>MIR에서 기계어로"]
+  be --> bin["실행 파일"]
+  parse -.- p1["증명: 실행 가능한 문법 명세와 일치<br/>명세가 거부하는 입력은 파서도 거부"]
+  fe -.- p2["공식 문서의 신뢰 기반"]
+  be -.- p3["증명: 의미 보존"]
+```
+
 ## 명세 검토에 주는 시사점
 
 세 사례는 문법 기능을 조합할 때 경계에서 예상치 못한 거부가 생길 수 있음을 보여 준다. 힌트의 끝과 다음 패턴의 시작, 상위 트레이트 목록과 선언 본문의 경계, 반환 타입의 제약과 타깃별 계약 절의 경계가 각각 문제였다. 의도한 허용·거부 결과를 실행 가능한 문법과 독립적으로 정한 뒤, 토큰 하나나 구문 위치를 바꾼 입력 쌍을 회귀 테스트로 남기면 이런 차이를 검토할 수 있다. [Valauskas 원문](https://modulovalue.com/blog/bugs-in-a-verified-parser/)
