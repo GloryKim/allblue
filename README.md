@@ -63,7 +63,7 @@ A few examples need a real server and answer 503 until you set it: [66] `BUN_DEM
 | Intermediate | [29] ZIP + patch, [30] `node:zlib` ZIP, [40] `node:sqlite` close, [41] SQLite functions, [56] shell env, [57] exit code 13, [59] Vitest, [60] `bun lint` / `bun fmt`, [62] `import.meta.glob`, [63] `.d.ts` build, [66] COPY and cancel, [68] Redis bytes, [69] Redis INCREX, [73] `Bun.FetchSession` |
 | Advanced | [83] HTTP/2, [87] WebSocket pause/resume, [96] JPEG `maxBytes`, [99] `?worker`, [103] `bun compile`, [105] `Bun.plugin`, [107] Wasm `import source` |
 
-Some of these (`Bun.diff`, SQLite functions, HTTP/2, `FetchSession`, pause/resume) are built-ins that the file did not cover before; a few of them first shipped in 1.4.x. Many of the 1.5.0 examples were adapted from the [KETI Spatial AI Hub](https://github.com/KETI-spatial-ai/hub) edition of allblue.
+Some of these (`Bun.diff`, SQLite functions, HTTP/2, `FetchSession`, pause/resume) are built-ins that the file did not cover before; a few of them first shipped in 1.4.x.
 
 Upgrading from 1.4.5, check these first: `Bun.serve` and `bun build` now default to production, async assertions (`.resolves`, `.rejects`) must be awaited, and a top-level `await` that can never settle exits with code 13.
 
