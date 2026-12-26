@@ -19,7 +19,7 @@
 라우터의 역할을 단순화하면 아래와 같다. $h_t$는 토큰 $t$의 입력 벡터, $E_i$는 전문가, $w_{t,i}$는 선택한 전문가 출력의 비중이다. 공유 전문가의 출력에도 별도 가중치 $w_{t,s}$를 둔다.
 
 $$
-y_t = w_{t,s}E_s(h_t) + \sum_{i \in \operatorname{Top8}(g(h_t))} w_{t,i} E_i(h_t)
+y_t = w_{t,s}E_s(h_t) + \sum_{i \in \mathrm{Top8}(g(h_t))} w_{t,i} E_i(h_t)
 $$
 
 한 요청에서 선택하지 않은 전문가도 다음 토큰이나 다른 요청에 필요할 수 있다. 여러 요청을 묶으면 한 번에 방문하는 전문가의 합집합이 커진다. 활성 파라미터로 토큰당 계산량을 가늠할 수 있지만, 한 장비에 둘 모델의 크기나 배치 처리량은 가중치 배치와 메모리 대역폭까지 봐야 결정된다. [Qwen 모델 사양](https://huggingface.co/Qwen/Qwen4-35B-A3B#model-overview) · [vLLM 배포 레시피](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B)
