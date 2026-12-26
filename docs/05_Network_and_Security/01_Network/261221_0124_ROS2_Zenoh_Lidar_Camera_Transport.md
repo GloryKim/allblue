@@ -10,6 +10,16 @@
 
 지연을 줄이는 게 목표라면 같은 두 물리 PC에서 `rmw_cyclonedds_cpp`를 먼저 비교한다. DDS를 교체해야 하면 아래의 `rmw_zenoh_cpp` 라우터 구성으로 시작한다. Dora의 머신별 노드 배치가 필요하면 센서 SDK와 직접 연결한 네이티브 데이터플로부터 평가한다. 중계 방식은 기존 ROS 2 노드와의 연결에 사용할 수 있으며, 현장 적용 전에 프레임 쌍의 누락과 준비 p99를 확인한다.
 
+### 먼저 알아둘 말
+
+| 용어 | 쉬운 설명 |
+| --- | --- |
+| ROS 2 토픽 | 이름이 붙은 방송 채널. 카메라가 보내면 필요한 프로그램이 받아 본다 |
+| RMW | ROS 2가 실제 통신 방식을 갈아 끼우는 자리. DDS나 Zenoh를 선택한다 |
+| QoS | 놓친 데이터를 다시 보낼지, 몇 개까지 쌓아 둘지 정하는 약속 |
+| 쌍 준비 시간 | 같은 순간의 사진과 라이다 점이 모두 도착할 때까지 걸린 시간 |
+| p99 | 100번 가운데 99번은 이 시간 안에 끝난다는 값. 평균보다 드문 지연을 잘 보여 준다 |
+
 ## 두 PC에서 실행할 명령
 
 예시에서 수집 PC의 유선 IP는 `192.168.0.10`이고 ROS 도메인은 `42`다. 실제 수집 PC의 유선 IP로 바꾸고 양쪽 ROS 노드에 같은 도메인 값을 사용한다. 기존 장치 드라이버와 처리 노드의 작업공간은 평소 실행할 때처럼 활성화한다. [ROS 2용 Zenoh 설치·연결 문서](https://github.com/ros2/rmw_zenoh/blob/jazzy/README.md#installation)
@@ -148,6 +158,46 @@ dora start --coordinator-addr 192.168.0.10 ./dataflow.yml --attach
 
 이 실험의 ROS 중계는 수집 PC에서 직렬화된 ROS 메시지 바이트를 Arrow 바이트 배열에 담고, 처리 PC에서 그 바이트를 ROS로 재발행한다. 수집·처리 PC에 서로 다른 ROS 도메인을 부여했으므로 실제 PC 간 전달은 Dora 데몬이 담당한다. 현장에서는 다른 ROS 노드와 도메인 및 QoS를 맞춘다. Dora의 공식 YAML ROS 2 브리지는 타입 정보를 이용해 CDR과 Arrow 구조체 사이를 변환하는 별도 구성이다. [Dora ROS 2 브리지](https://github.com/dora-rs/dora/blob/v1.2.0/docs/ros2-bridge.md)
 
+## 카메라와 라이다를 짝짓는 코드
+
+두 센서의 메시지는 도착 순서가 섞일 수 있다. 도착한 순서가 아니라 촬영 시각으로 짝지어야 한다. 다음은 ROS 없이 원리만 확인하는 Python 예제다.
+
+```python
+from collections import OrderedDict
+
+class PairMatcher:
+    """촬영 시각(ns)이 같은 카메라와 라이다 메시지를 짝짓는다"""
+
+    def __init__(self, tolerance_ns=0, keep=5):
+        self.tolerance, self.keep = tolerance_ns, keep
+        self.waiting = {"camera": OrderedDict(), "lidar": OrderedDict()}
+        self.dropped = 0
+
+    def add(self, kind, stamp, message):
+        other = self.waiting["lidar" if kind == "camera" else "camera"]
+        near = min(other, key=lambda s: abs(s - stamp), default=None)
+        if near is not None and abs(near - stamp) <= self.tolerance:
+            return stamp, {kind: message, "other": other.pop(near)}
+        mine = self.waiting[kind]
+        mine[stamp] = message
+        while len(mine) > self.keep:      # 짝을 못 만난 오래된 것부터 버린다
+            mine.popitem(last=False)
+            self.dropped += 1
+        return None
+
+m = PairMatcher(keep=2)
+events = [("camera", 100), ("lidar", 100), ("camera", 150), ("camera", 200),
+          ("lidar", 200), ("camera", 250), ("camera", 300), ("lidar", 300)]
+done = [r[0] for kind, t in events if (r := m.add(kind, t, f"{kind}@{t}"))]
+print("완성된 쌍:", done, "버린 메시지:", m.dropped, "대기 중:", list(m.waiting["camera"]))
+```
+
+```text
+완성된 쌍: [100, 200, 300] 버린 메시지: 1 대기 중: [250]
+```
+
+150번 카메라 프레임은 라이다가 오지 않아 버려졌다. `keep`이 크면 늦게 온 짝을 더 기다릴 수 있지만 메모리와 지연이 늘어난다. 하드웨어 트리거로 시각이 정확히 같다면 허용 오차를 0으로 두고, 시각이 조금씩 다르다면 프레임 간격의 절반보다 작게 잡아야 옆 프레임과 잘못 짝지어지지 않는다. ROS 2에서는 `message_filters`가 이 역할을 한다. [ROS 2 message_filters](https://github.com/ros2/message_filters)
+
 ## 실험 환경
 
 Apple Silicon Mac의 Rancher Desktop Linux VM에서 수집·처리 역할을 서로 다른 IP와 네트워크 네임스페이스의 컨테이너로 실행했다. 양쪽의 Linux 커널과 단조 시계 오프셋은 같다. 서로 다른 물리 PC에서 같은 방식으로 편도 지연을 측정할 때는 두 호스트의 시간 기준도 맞춘다. 실물 센서와 실제 스위치의 성능은 현장 측정 항목이다.
@@ -157,6 +207,38 @@ Apple Silicon Mac의 Rancher Desktop Linux VM에서 수집·처리 역할을 서
 ROS RMW 경로와 Dora 중계에서 DDS를 쓰는 로컬 구간의 기본 실험 QoS는 `RELIABLE`, 깊이 5다. Dora 데이터플로 입력 큐 깊이도 5다.
 
 완성률과 함께 실제 발행률을 확인한다. 전송이 밀리면 합성 발행 루프의 실제 속도가 낮아질 수 있다. 예를 들어 1080p·20만 점 입력은 30 Hz에서 초당 2.261 Gb의 원본 페이로드를 만든다. 1 Gb/s 제한의 첫 Cyclone DDS 실행은 330쌍을 모두 전달했고 실제 발행률은 12.305 Hz였다. 현장에서는 고정 하드웨어 트리거 주기에서 카메라와 라이다 드라이버의 큐 및 입력 누락까지 측정한다.
+
+## 표를 읽기 전에: 회선이 정하는 하한
+
+어떤 통신 방식을 쓰더라도 데이터를 회선에 싣는 시간보다 빨라질 수는 없다. 한 쌍의 크기를 $S$바이트, 회선 속도를 $R$비트/초, 발행 주기를 $f$라 하면 다음과 같다.
+
+$$
+t_{\text{전송}} = \frac{8S}{R}, \qquad \text{사용률} = \frac{8Sf}{R}
+$$
+
+```python
+def frame(width, height, points):
+    return width * height * 3 + points * 16   # RGB8 3바이트, XYZI 16바이트
+
+cases = [("720p·12만 점·20Hz", frame(1280, 720, 120_000), 20),
+         ("1080p·20만 점·30Hz", frame(1920, 1080, 200_000), 30)]
+
+for name, size, hz in cases:
+    print(f"{name}: 한 쌍 {size:,}바이트, 초당 {size * 8 * hz / 1e9:.3f} Gb")
+    for link in (1.0, 2.5):
+        ms = size * 8 / (link * 1e9) * 1000
+        print(f"  {link} Gb/s 전송만 {ms:5.1f} ms, 주기 {1000 / hz:.1f} ms, 사용률 {ms * hz / 1000:.0%}")
+```
+
+| 조건 | 1 Gb/s 전송 시간 | 1 Gb/s 사용률 | 2.5 Gb/s 전송 시간 | 2.5 Gb/s 사용률 |
+| --- | ---: | ---: | ---: | ---: |
+| 720p, 12만 점, 20 Hz | 37.5 ms | 75% | 15.0 ms | 30% |
+| 1080p, 20만 점, 30 Hz | 75.4 ms | **226%** | 30.1 ms | 90% |
+
+헤더와 순간적인 몰아 보내기를 뺀 근사값이다. 이 표로 아래 측정을 읽으면 두 가지가 보인다.
+
+- 1 Gb/s의 720p에서 Cyclone DDS의 p99 38.04 ms는 **전송 시간 37.5 ms와 거의 같다.** 소프트웨어를 더 바꿔도 줄일 여지가 작다. 더 빠르게 하려면 데이터 크기를 줄이거나 회선을 바꿔야 한다.
+- 1080p·30 Hz는 1 Gb/s의 두 배가 넘는 데이터를 만든다. 이 조건에서 완성률 100%가 나왔더라도 30 Hz로 보냈다는 뜻이 아니다. 앞에서 적은 것처럼 실제 발행률이 12.305 Hz로 내려갔다. 압축, 해상도 축소, 2.5 Gb/s 이상의 회선 중 하나가 필요하다.
 
 ## 첫 측정
 
@@ -233,3 +315,13 @@ Dora 네이티브는 Arrow 발행·수신, Dora ROS 중계는 C++ ROS 2 발행·
 | 1g-720p-15hz | Dora ROS 중계 | 2 | 629/630 (99.84%) | 137.12 ms | 135.56–138.68 ms |
 
 가상 송신 링크의 `iperf3` 교정 결과는 설정 1000 Mb/s에서 TCP 수신 957 Mb/s, 설정 2500 Mb/s에서 TCP 수신 2390 Mb/s다.
+
+반복 횟수는 대부분 조건당 2회다. 비슷한 값의 순위를 가리기에는 적으므로 큰 차이와 누락 여부를 중심으로 읽어야 한다. 전송 시간 계산과 짝짓기 예제는 이번에 따로 실행한 Python 코드이며 실물 센서 시험이 아니다.
+
+## 참고
+
+- [rmw_zenoh Jazzy 문서](https://github.com/ros2/rmw_zenoh/blob/jazzy/README.md)
+- [ROS 2 QoS 설정](https://repo.test.ros2.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html)
+- [Fast DDS 대용량 데이터 설정](https://github.com/ros2/rmw_fastrtps#large-data-transfer-over-lossy-network)
+- [Dora 1.2.0 구조 문서](https://github.com/dora-rs/dora/blob/v1.2.0/docs/architecture.md)
+- [ROS 2 message_filters](https://github.com/ros2/message_filters)
