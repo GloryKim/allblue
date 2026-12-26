@@ -8,6 +8,18 @@
 
 ![Cosmopolitan Libc 공식 저장소의 허니배저 일러스트](https://raw.githubusercontent.com/jart/cosmopolitan/a520dc7b7eab5cda8fbd7eb6245d66cf59005b13/usr/share/img/honeybadger.png)
 
+### 먼저 알아둘 말
+
+| 용어 | 쉬운 설명 |
+| --- | --- |
+| libc | 파일 열기, 메모리 요청처럼 C 프로그램이 늘 쓰는 기본 기능 모음 |
+| PE, ELF, Mach-O | 각각 Windows, Linux, macOS가 읽는 실행 파일 형식 |
+| 정적 링크 | 필요한 라이브러리를 실행 파일 안에 함께 넣는 방식 |
+| ABI | 이미 만들어진 기계어끼리 주고받는 약속. 값을 어느 자리에 두고 부를지 정한다 |
+| 파일 잠금 | 여러 프로그램이 같은 파일을 동시에 고치지 않도록 순서를 정하는 표시 |
+
+여행용 멀티 어댑터를 떠올리면 쉽다. 플러그 모양을 맞춰 주는 부분이 APE이고, 나라마다 다른 전압을 맞춰 주는 부분이 Cosmopolitan Libc다. 플러그가 꽂혀도 전압이 맞는지는 따로 확인해야 한다.
+
 ## 1. 빌드 한 번에 CPU별 기계어를 묶는다
 
 `cosmocc`는 C/C++ 코드에서 x86-64와 Arm64 결과를 따로 링크한다. `apelink`가 두 결과와 로더에 필요한 정보를 하나의 APE로 조립한다. 툴체인은 각 CPU의 ELF 결과도 함께 남겨 디버깅에 쓸 수 있게 한다. 배포 단위는 APE 파일 한 개다. `cosmocc` 호출이 한 번이어도 내부에는 CPU별 컴파일과 링크가 각각 있다. 같은 파일을 받은 두 CPU는 자신의 명령어를 실행한다. [cosmocc 툴체인 문서](https://github.com/jart/cosmopolitan/blob/5.0.0/tool/cosmocc/README.md) · [양쪽을 링크하고 합치는 빌드 래퍼](https://github.com/jart/cosmopolitan/blob/5.0.0/tool/cosmocc/bin/cosmocc#L668-L744)
@@ -105,6 +117,47 @@ sequenceDiagram
     B->>F: 다시 배타 잠금 요청
     F-->>B: 잠금 획득
 ```
+
+### POSIX 잠금에는 뜻밖의 해제 규칙이 있다
+
+앞에서 "같은 파일의 디스크립터를 닫을 때 그 프로세스의 잠금을 해제한다"고 적은 규칙은 실제 버그의 원인이 된다. 다음은 macOS에서 실행한 Python 예제다. Cosmopolitan을 쓰지 않으며, 그 라이브러리가 Windows에서 재현하려는 POSIX 쪽 동작을 보여 준다.
+
+```python
+import fcntl, os, subprocess, sys, tempfile
+
+TRY = """
+import fcntl, sys
+f = open(sys.argv[1], "r+b")
+try:
+    fcntl.lockf(f, fcntl.LOCK_EX | fcntl.LOCK_NB, 1)
+    print("얻음")
+except OSError:
+    print("거절")
+"""
+
+def other_process(path):
+    return subprocess.run([sys.executable, "-c", TRY, path],
+                          capture_output=True, text=True).stdout.strip()
+
+with tempfile.TemporaryDirectory() as folder:
+    path = os.path.join(folder, "app.db")
+    open(path, "wb").write(b"0")
+
+    owner = open(path, "r+b")
+    fcntl.lockf(owner, fcntl.LOCK_EX | fcntl.LOCK_NB, 1)
+    print("잠근 뒤 다른 프로세스:", other_process(path))
+
+    open(path, "rb").close()        # 같은 프로세스가 같은 파일을 한 번 열었다 닫음
+    print("무관해 보이는 close() 뒤:", other_process(path))
+    owner.close()
+```
+
+```text
+잠근 뒤 다른 프로세스: 거절
+무관해 보이는 close() 뒤: 얻음
+```
+
+잠금을 쥔 파일은 그대로 열려 있는데, 같은 파일을 한 번 읽고 닫은 것만으로 잠금이 풀렸다. 백업 함수나 로그 코드가 데이터베이스 파일을 잠깐 열었다 닫아도 같은 일이 생길 수 있다. **데이터베이스 파일은 라이브러리를 거치지 않고 같은 프로세스에서 직접 열지 않는 편이 안전하다.** SQLite도 이 문제를 별도로 설명한다. [SQLite의 POSIX 잠금 주의점](https://www.sqlite.org/howtocorrupt.html)
 
 Windows의 `vfork()` 변경도 POSIX 프로그램이 기대하는 흐름을 재현하는 작업이다. Cosmopolitan은 호출 스레드에 임시 자식 상태를 붙이고 자식용 파일 디스크립터 테이블을 준비한다. 자식 경로에서 `exec` 또는 `_exit`에 도달하면 필요한 상태를 정리하고 부모 호출을 계속한다. 릴리스 노트의 “true `vfork()`”는 이 라이브러리의 실행 계약을 가리킨다. 배포 대상에서 실제 실행 파일 교체, 디스크립터 상속, 자식 종료 상태까지 연결해 보는 것이 기능 유무보다 구체적인 검증이 된다. [Windows vfork 구현](https://github.com/jart/cosmopolitan/blob/5.0.0/libc/proc/vfork-nt.c#L61-L117) · [Windows exec 구현](https://github.com/jart/cosmopolitan/blob/5.0.0/libc/proc/execve-nt.c)
 
