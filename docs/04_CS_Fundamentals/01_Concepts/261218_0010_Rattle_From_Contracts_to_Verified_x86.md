@@ -72,12 +72,12 @@ Rattle은 계약에서 재사용하는 수학적 정의를 `specs/`에 두고, �
 
 백엔드의 `IsCompiledFrom`은 x86-64 Linux 모델에서 일어나는 실행을 MIR의 실행과 연결하는 **정제 정리**다. 개발 문서에 따르면 적용 조건을 만족하는 실행은 스레드별로 같은 시스템 호출을 하고, 요청·응답의 순서와 종료 방식이 대응한다. 메모리나 스레드 관리처럼 런타임 자체가 쓰는 시스템 호출은 정리가 정한 방식으로 다룬다. 여러 스레드가 있을 때에는 스케줄러가 실행 가능한 스레드를 영구히 굶기지 않는 공정성 가정이 관계된다. 실행은 무한할 수도 있으며, 강제 종료나 스택 고갈에 관한 예외가 정리 안에 들어 있다. [백엔드 정리와 적용 조건](https://github.com/anthropics/rattle/blob/main/rattle/compiler/backend/refinement/README.md)
 
-환경 가정과 예외 처리를 고정하면, 정리가 다루는 방향은 아래처럼 표현할 수 있다. 실행 파일에서 관찰하는 동작마다 그 동작에 대응하는 MIR 실행이 존재한다. $\operatorname{Obs}$는 시스템 호출과 종료 방식처럼 정리가 대상으로 삼는 관찰을 뜻한다.
+환경 가정과 예외 처리를 고정하면, 정리가 다루는 방향은 아래처럼 표현할 수 있다. 실행 파일에서 관찰하는 동작마다 그 동작에 대응하는 MIR 실행이 존재한다. $\mathrm{Obs}$는 시스템 호출과 종료 방식처럼 정리가 대상으로 삼는 관찰을 뜻한다.
 
 $$
 \forall \tau_{\mathrm{ELF}}\ \exists \tau_{\mathrm{MIR}} \quad
-\operatorname{Obs}(\tau_{\mathrm{ELF}}) \simeq
-\operatorname{Obs}(\tau_{\mathrm{MIR}}).
+\mathrm{Obs}(\tau_{\mathrm{ELF}}) \simeq
+\mathrm{Obs}(\tau_{\mathrm{MIR}}).
 $$
 
 | 검토 지점 | 보장이 의존하는 내용 |
