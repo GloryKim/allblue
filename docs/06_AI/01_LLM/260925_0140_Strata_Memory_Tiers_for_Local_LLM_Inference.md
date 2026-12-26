@@ -55,7 +55,7 @@ Apple Silicon에서 GPU와 CPU는 같은 물리 메모리를 공유한다. Strat
 현재 소스에서 상주 가능성을 고르는 기본 조건은 다음과 같다. `W`는 Metal이 권장하는 작업 집합 한도, `M`은 물리 메모리, `R`은 운영체제에 남길 공간이다. 메모리가 64 GB 이상이면 상주 모드의 `R`에는 30% 하한을 적용한다. 가중치 외 여유 예산 `H`에는 프롬프트 버퍼, KV 캐시, 초안 처리 공간 등이 들어간다. Flash-Next의 스트리밍 여부를 고르는 경로는 `H = 12 GiB`를 사용한다. [Metal 예산의 실제 식](https://github.com/Niko1221/Strata/blob/eb6613fa60b2cf8ce565bd240950988ff67baf22/engine/metal/src/engine/arena_budget.h) · [상주·스트리밍 판단 코드](https://github.com/Niko1221/Strata/blob/eb6613fa60b2cf8ce565bd240950988ff67baf22/engine/metal/src/engine/stream.cpp)
 
 $$
-M_{\mathrm{weights}}+H\leq\min(W,\,M-R).
+M_{\mathrm{weights}}+H\leq\min(W,\thinspace M-R).
 $$
 
 SSD에서 읽은 전문가를 보관할 스트리밍 영역은 일반 메모리 할당이다. 압력이 커지면 이런 페이지는 압축·스왑 비용을 일으킬 수 있다. 큰 Mac의 스트리밍 경로는 물리 메모리의 40%를 기본 유보량으로 적용하고, 파일 캐시 하한과 Metal 작업 집합도 본다. 작은 Mac에서는 초기 예산 계산과 실제 채우는 시점의 여유량 확인을 따로 한다. CPU로 실행한 `arena_budget_test`의 M5 Max 고정 입력은 프로세스 사용량 15.1 GB를 가정한다. 이 입력에서 전문가 영역을 약 66.84 GB로 줄이는 예산 계산을 재현했다. [스트리밍 예산 정의와 테스트](https://github.com/Niko1221/Strata/blob/eb6613fa60b2cf8ce565bd240950988ff67baf22/engine/metal/tests/arena_budget_test.cpp)
@@ -78,7 +78,7 @@ SSD에서 읽은 전문가를 보관할 스트리밍 영역은 일반 메모리 
 KV 캐시는 이미 읽은 토큰의 어텐션 키와 값을 보관한다. Qwen4의 FP16 경로에서 10개의 어텐션 층, 2개의 KV 헤드, 헤드 크기 256을 쓰면 토큰당 `20,480 B`가 필요하다. 길이 `L`인 요청 `S`개가 각자 이 캐시를 가득 채웠을 때의 단순 예산은 아래와 같다. 32,768토큰과 요청 1개라면 0.625 GiB, 같은 길이 8개라면 5 GiB다. GDN의 순환 상태, 희소 어텐션 인덱스, 프롬프트 작업 버퍼와 분할 예약 오버헤드는 별도로 더한다. 실제로 채워진 문맥만큼 페이지를 늘리는 구성에서는 설정된 최대치와 현재 할당량도 달라진다. [엔진의 정확한 KV 바이트와 상태 크기](https://github.com/Niko1221/Strata/blob/eb6613fa60b2cf8ce565bd240950988ff67baf22/terminal/strata_control/qwen4_fit.py) · [Qwen4 병렬 요청 측정](https://github.com/Niko1221/Strata/blob/eb6613fa60b2cf8ce565bd240950988ff67baf22/docs/QWEN4_35B.md#several-requests-at-once-on-the-main-route-batch-n-nvidia)
 
 $$
-M_{\mathrm{KV}}=S\,L\,\bigl(2_{K,V}\times10_{\mathrm{layers}}\times2_{\mathrm{heads}}\times256\times2_{\mathrm{bytes}}\bigr).
+M_{\mathrm{KV}}=S\thinspace L\thinspace \bigl(2_{K,V}\times10_{\mathrm{layers}}\times2_{\mathrm{heads}}\times256\times2_{\mathrm{bytes}}\bigr).
 $$
 
 메모리에 맞추는 수단으로 KV 형식 다운시프트나 오래된 KV 데이터의 호스트·파일 계층 배치가 있다. 양자화는 값의 저장 형식을 줄이는 방식이라 품질 비교가 필요하고, 스트리밍은 더 느린 계층에서 데이터를 꺼내는 비용이 생긴다. 또한 대화 접두부 캐시는 이전에 계산한 문맥의 상태를 복구해 새 부분만 읽게 한다. 같은 32K 설정에서도 처음 읽은 32K와 그중 30K를 재사용한 후속 요청의 첫 토큰 지연은 의미가 다르다. [KV 캐시 옵션](https://github.com/Niko1221/Strata/blob/eb6613fa60b2cf8ce565bd240950988ff67baf22/docs/DETAILS.md#kv-cache) · [대화 캐시](https://github.com/Niko1221/Strata/blob/eb6613fa60b2cf8ce565bd240950988ff67baf22/docs/DETAILS.md#conversation-cache)
@@ -90,7 +90,7 @@ $$
 한 검증 단계에서 받아들인 후보 수의 평균을 $\mathbb{E}[A]$로 두고 보정 토큰 한 개를 더 확정하는 단순 모델을 생각해 보자. 예측과 검증에 더 많은 시간과 메모리를 쓰더라도 한 번에 확정하는 토큰이 충분히 많으면 토큰당 비용이 줄어든다. 후보 수락률이 낮거나 초안 가중치가 전문가 캐시 공간을 차지하는 구성에서는 이득이 작아진다. 실제 속도에는 샘플링, CPU 스케줄링, 상태 복구가 추가로 관여한다. [초안 경로와 실측 조건](https://github.com/Niko1221/Strata/blob/eb6613fa60b2cf8ce565bd240950988ff67baf22/docs/DETAILS.md#draft-layer)
 
 $$
-T_{\mathrm{per\ token}}\;\approx\;
+T_{\mathrm{per\ token}}\thickspace \approx\thickspace
 \frac{T_{\mathrm{draft}}+T_{\mathrm{verify}}+T_{\mathrm{sync}}}{1+\mathbb{E}[A]}.
 $$
 
