@@ -132,7 +132,7 @@ r(q)=\begin{cases}
 0.1 & q\geq 5
 \end{cases}
 \qquad
-\operatorname{quote}(q,p)=qp-\lfloor qp\thinspace r(q)\rfloor.
+\mathrm{quote}(q,p)=qp-\lfloor qp\thinspace r(q)\rfloor.
 $$
 
 | 입력 | 기대값 | 별도 Node 실행 | 확인한 조건 |
