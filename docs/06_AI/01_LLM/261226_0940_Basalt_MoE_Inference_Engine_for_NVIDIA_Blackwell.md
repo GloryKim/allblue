@@ -80,6 +80,54 @@ $$
 
 $c_e$는 전문가 $e$의 점수, $n_e$는 이번 구간의 호출 횟수다. 최근에 많이 불린 전문가가 높은 점수를 받는다. NVFP4 전문가 하나를 한 방향으로 옮기는 크기는 약 2.6MiB다. 이 기능은 Qwen3.8-Flash-Next와 Qwen4-35B-A3B에서 지원한다.
 
+#### 주제가 바뀌면 무슨 일이 생기나
+
+전문가 512개 중 128개만 VRAM에 둘 수 있다고 하자. 200번째 토큰에서 대화 주제가 바뀌어 자주 쓰는 전문가도 바뀌는 상황을 흉내 냈다. Basalt의 코드가 아니며, 숫자도 원리를 보기 위해 정했다.
+
+```python
+import random
+
+EXPERTS, SLOTS, PICK, SWAPS = 512, 128, 10, 8
+
+def simulate(decay, seed=7):
+    rng = random.Random(seed)
+    vram, score = set(range(SLOTS)), [0.0] * EXPERTS
+    hits = {"주제 A": 0, "주제 B 직후": 0, "주제 B 후반": 0}
+    for step in range(600):
+        start = 0 if step < 200 else 256            # 200번째부터 쓰는 전문가가 바뀐다
+        hot = range(start, start + 100)
+        used = {rng.choice(hot) if rng.random() < 0.9 else rng.randrange(EXPERTS)
+                for _ in range(PICK)}
+        phase = "주제 A" if step < 200 else "주제 B 직후" if step < 250 else "주제 B 후반"
+        hits[phase] += len(used & vram) / len(used)
+        if decay is None:
+            continue
+        score = [s * decay for s in score]
+        for e in used:
+            score[e] += 1
+        outside = sorted(used - vram, key=lambda e: -score[e])[:SWAPS]
+        for new in outside:
+            old = min(vram, key=lambda e: score[e])
+            if score[new] > score[old]:
+                vram.remove(old)
+                vram.add(new)
+    return {k: f"{v / n:.0%}" for (k, v), n in zip(hits.items(), (200, 50, 350))}
+
+print("고정 배치  ", simulate(None))
+print("감쇠 0.85  ", simulate(0.85))
+print("감쇠 0.99  ", simulate(0.99))
+```
+
+```text
+고정 배치   {'주제 A': '93%', '주제 B 직후': '3%', '주제 B 후반': '2%'}
+감쇠 0.85   {'주제 A': '90%', '주제 B 직후': '72%', '주제 B 후반': '91%'}
+감쇠 0.99   {'주제 A': '91%', '주제 B 직후': '31%', '주제 B 후반': '88%'}
+```
+
+고정 배치는 처음에 잘 맞다가 주제가 바뀌자 거의 맞지 않는다. 감쇠 0.85는 곧 따라잡고, 0.99는 옛 기록을 오래 기억해 적응이 늦다. 반대로 주제가 바뀌지 않는 동안에는 고정 배치가 조금 더 높았다. 우연히 한 번 불린 전문가를 들여오는 교체가 없기 때문이다.
+
+책상 비유로 돌아가면, 책상을 너무 자주 정리하면 정리하느라 시간을 쓰고, 너무 드물게 정리하면 지난주에 보던 책이 자리를 차지한다. 이 모형은 옮기는 시간을 계산하지 않았으므로 적중률이 곧 속도는 아니다.
+
 ### 3.2 긴 입력과 추측 디코딩
 
 - 긴 프롬프트는 조각으로 나눠 처리한다. 전문가가 모두 VRAM에 있으면 최대 16,384토큰, RAM에서 가져오면 65,536토큰 단위다. 스트리밍되는 전문가 계산의 0.6은 CPU가 맡는다.
@@ -198,7 +246,7 @@ Basalt의 아이디어는 "모든 가중치를 빠른 메모리에 둘 수 없�
 
 ## 검토 범위
 
-2026년 12월 26일에 저장소 문서, 릴리스, 벤치마크 페이지를 확인했다. 빌드하거나 실행하지 않았고 모든 속도·품질 수치는 제작자 측 값이다. GeekNews 댓글은 조회 시점에 없었고, Reddit과 Discord는 확인하지 않았다.
+2026년 12월 26일에 저장소 문서, 릴리스, 벤치마크 페이지를 확인했다. Basalt를 빌드하거나 실행하지 않았고 3.1절의 배치 모형만 Python으로 실행했다. 모든 속도·품질 수치는 제작자 측 값이다. GeekNews 댓글은 조회 시점에 없었고, Reddit과 Discord는 확인하지 않았다.
 
 ## 참고
 
