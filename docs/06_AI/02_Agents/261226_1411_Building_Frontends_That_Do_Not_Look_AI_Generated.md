@@ -177,7 +177,7 @@ primary는 "지금 눌러야 하는 것"에만 쓴다. 장식에 쓰지 않는�
 Awwwards 평가 비중은 다음과 같다. [평가 기준](https://www.awwwards.com/about-evaluation/)
 
 $$
-S = 0.40\,D + 0.30\,U + 0.20\,C + 0.10\,T
+S = 0.40\thinspace D + 0.30\thinspace U + 0.20\thinspace C + 0.10\thinspace T
 $$
 
 $D$는 디자인, $U$는 사용성, $C$는 창의성, $T$는 콘텐츠 점수다. 디자인과 창의성이 60%이므로, 수상작의 실험적인 구성을 업무용 화면에 그대로 옮기면 맞지 않을 수 있다.
@@ -197,7 +197,7 @@ $D$는 디자인, $U$는 사용성, $C$는 창의성, $T$는 콘텐츠 점수다
 13px, 17px, 23px가 섞이면 어수선해진다. IBM Carbon의 간격 단계는 2, 4, 8, 12, 16, 24, 32, 40, 48, 64px… 처럼 정해져 있다. [Carbon Spacing](https://carbondesignsystem.com/elements/spacing/overview/) 글자 크기는 흔히 기준값에 비율을 곱해 만든다.
 
 $$
-size_n = base \times r^{\,n}
+size_n = base \times r^{\thinspace n}
 $$
 
 예를 들어 $base=16$px, $r=1.25$이면 16, 20, 25, 31.25px가 된다. 관례적인 방법이며 반드시 따라야 하는 표준은 아니다.
