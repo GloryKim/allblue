@@ -25,7 +25,7 @@ Mistral이 공개한 Nano 프리뷰는 전체 952억 파라미터 중 토큰마�
 $$
 V_{\mathrm{weights}} + V_{\mathrm{expert\ cache}} + V_{\mathrm{KV}}
 + V_{\mathrm{recurrent\ state}} + V_{\mathrm{draft}} + V_{\mathrm{workspace}}
-\;\leq\; V_{\mathrm{available}}.
+\thickspace \leq\thickspace V_{\mathrm{available}}.
 $$
 
 ## 2. 캐시를 맞히는 것과 복사 대기 시간을 숨기는 것
@@ -54,8 +54,8 @@ flowchart LR
 NemoChonk의 순환 믹서는 토큰을 읽을 때마다 누적 상태를 갱신한다. Gated Delta Product의 기존 그래프는 값 차원 64개를 128개로 패딩해 정사각형 상태를 썼다. chonk.cpp의 GDP3 연산은 헤드마다 `128 × 64` 직사각형 상태를 다루고, 후보 검증 뒤 복원에 쓸 최근 상태도 함께 남긴다. 개발자 문서의 F32 상태 예에서 믹서 32개와 헤드 24개를 가정하면 시퀀스당 기본 상태는 48 MiB에서 24 MiB가 된다. 이 계산은 상태 한 벌에 대한 것으로, 추가 복원 슬롯과 KV 캐시는 별도로 합산한다. [직사각형 GDP3 연산](https://github.com/V3sr/chonk.cpp/blob/9a7d4179e508c9cfa51ef73948b53cfb392d0a4d/release_bundle/upstream_prs/05_llamacpp_gdp3_native_op/PR_BODY.md) · [복원 상태 보존 변경](https://github.com/V3sr/chonk.cpp/blob/9a7d4179e508c9cfa51ef73948b53cfb392d0a4d/release_bundle/upstream_prs/06_llamacpp_gdp3_compact_rollback/PR_BODY.md)
 
 $$
-32 \times 24 \times 128 \times 64 \times 4\;\mathrm{bytes}
-= 24\;\mathrm{MiB}.
+32 \times 24 \times 128 \times 64 \times 4\thickspace \mathrm{bytes}
+= 24\thickspace \mathrm{MiB}.
 $$
 
 ## 4. 107.92와 108.2 tok/s가 각자 측정한 것
