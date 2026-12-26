@@ -4,6 +4,24 @@
 
 로컬 모델을 설치한 뒤 가장 먼저 확인할 것은 어떤 실행기가 그 파일을 읽고, 요청 사이에 어떤 상태가 남는지다. 여기서는 `lmstudio-community/Inkling-2-Mini-MLX-4bit`를 다운로드하지 않고 기존 디렉터리를 참조했다. 2026년 12월 19일 한국 시각에 같은 실험을 새 캐시에서 두 번 실행했다. 실험의 원본은 Thinking Machines Lab이 11월 20일 공개한 Inkling 2 Mini이며, 이름표에 쓴 날짜는 **실제로 사용한 MLX 변환본 저장소의 생성 시각**인 2026년 11월 25일 01:52:44 KST다. [공식 공개 글](https://thinkingmachines.ai/news/inkling-2-mini/) · [MLX 배포 메타데이터](https://huggingface.co/api/models/lmstudio-community/Inkling-2-Mini-MLX-4bit) · [검토한 MLX 변환본 리비전](https://huggingface.co/lmstudio-community/Inkling-2-Mini-MLX-4bit/tree/af9152e595415dd13dce300f88fcadbc845fb659)
 
+| 날짜 (KST) | 일어난 일 |
+| --- | --- |
+| 2026-11-20 | Thinking Machines Lab이 Inkling 2 Mini 공개 |
+| 2026-11-25 01:52 | 실험에 쓴 MLX 4비트 변환본 저장소 생성 |
+| 2026-12-19 | 이 글의 캐시와 이미지 실험 |
+
+### 먼저 알아둘 말
+
+| 용어 | 쉬운 설명 |
+| --- | --- |
+| 토큰 | 모델이 글을 읽는 단위. 한 단어가 여러 토큰으로 나뉠 수 있다 |
+| KV 캐시 | 모델이 앞부분을 읽으며 적어 둔 메모. 같은 앞부분이 다시 오면 처음부터 읽지 않아도 된다 |
+| 접두부 | 두 입력이 처음부터 똑같이 이어지는 구간 |
+| TTFT | 요청을 보낸 뒤 첫 토큰이 나올 때까지 걸리는 시간 |
+| 4비트 양자화 | 가중치를 더 적은 비트로 적어 파일과 메모리를 줄이는 방법 |
+
+책을 읽다가 책갈피를 꽂아 두는 일과 비슷하다. 책의 마지막 쪽만 바뀌었다면 책갈피부터 읽으면 된다. 첫 쪽이 바뀌었다면 그 뒤의 내용을 다르게 이해해야 하므로 처음부터 다시 읽어야 한다.
+
 ## 1. 토큰 하나가 같은 중간 층을 세 번 지난다
 
 Inkling 2 Mini는 텍스트와 이미지를 받아 텍스트를 출력하는 모델이다. 이미지 입력은 비전 인코더를 거쳐 텍스트 토큰과 같은 디코더가 처리할 표현으로 바뀐다. 디코더에는 서로 다른 가중치를 가진 층이 24개 있다. 처음 6개와 마지막 6개는 한 번씩, 중간 12개는 동일한 가중치로 세 번 적용한다. 두 번째와 세 번째 중간 통과에는 앞쪽 6개 층의 출력과 이전 통과의 메시지가 함께 전달된다. [Thinking Machines Lab 모델 카드](https://thinkingmachines.ai/model-card/inkling-2-mini/) · [공식 루프 설계](https://thinkingmachines.ai/news/inkling-2-mini/#looping-design)
@@ -76,6 +94,43 @@ $$
 = \frac{2048}{2151}\times 100\% \simeq 95.21\%.
 $$
 
+앞을 바꾸면 전부 무효가 되는 이유는 블록의 키를 만드는 방법에 있다. 다음은 앞 블록의 키를 다음 블록의 키에 섞는 방식을 줄여 만든 모형이다. oMLX의 코드는 아니며, 블록 크기도 읽기 쉽게 4로 줄였다.
+
+```python
+import hashlib
+
+BLOCK = 4   # 설명용 크기. 실험의 oMLX는 2,048토큰
+
+def block_keys(tokens):
+    """앞 블록의 키를 다음 블록의 키에 섞는다"""
+    keys, parent = [], b""
+    for i in range(0, len(tokens) - len(tokens) % BLOCK, BLOCK):
+        parent = hashlib.sha256(parent + repr(tokens[i:i + BLOCK]).encode()).digest()
+        keys.append(parent)
+    return keys
+
+def reused(cache, tokens):
+    n = 0
+    for key in block_keys(tokens):
+        if key not in cache:
+            break
+        n += BLOCK
+    return n
+
+base = ["판본A"] + [f"행{i}" for i in range(1, 12)] + ["질문", "42"]
+cache = set(block_keys(base))
+
+print("끝의 질문만 변경:", reused(cache, base[:-1] + ["43"]), "/", len(base))
+print("첫 줄만 변경:    ", reused(cache, ["판본B"] + base[1:]), "/", len(base))
+```
+
+```text
+끝의 질문만 변경: 12 / 14
+첫 줄만 변경:     0 / 14
+```
+
+실험의 `2,048 / 2,151`과 `0 / 2,150`이 같은 모양이다. 뒤의 11개 행이 글자까지 같아도 첫 블록의 키가 달라지면 이어지는 키가 모두 달라진다. 동일한 입력에서 2,150토큰까지 복원된 것은 앞에서 설명한 별도의 경계 저장 덕분이며 이 모형에는 넣지 않았다.
+
 각 실행에서 첫 프로세스를 종료했을 때 `safetensors` 파일 4개와 **414,745,440바이트(395.5 MiB)** 가 남아 있었다. 그 파일을 읽은 새 프로세스에서 동일한 적중 수를 확인했다. 이 값은 해당 시점에 캐시 디렉터리에서 센 총량이다. 모델의 보편적인 토큰당 KV 크기나 저장 장치에서 실제 읽은 바이트 수로 환산하기에는 캐시 형식과 운영체제 파일 캐시의 영향이 더해진다.
 
 ## 4. 이미지 순서를 바꾸면 답도 바뀌었다
@@ -93,3 +148,23 @@ Strata는 같은 모델 계열을 `strata-inkling`으로 실행한다. 공식 �
 ## 6. 지연 구간을 나눠 읽기
 
 긴 시스템 규칙이나 문서가 대화마다 반복되는 경우, 동일 토큰의 접두부와 캐시 파일이 살아 있는지를 먼저 확인할 수 있다. 이번 장부에서는 뒤쪽 질문을 바꾸어도 2,048토큰을 이어 썼고, 첫 줄의 판본 이름을 바꾸면 재사용이 사라졌다. 모델 파일의 적재 여부, 캐시 적중 토큰, 서버 첫 토큰 시간과 HTTP 완료 시간을 함께 남기면 지연이 발생한 단계를 구분할 수 있다.
+
+이 결과를 프롬프트 작성에 옮기면 다음과 같다.
+
+| 넣을 내용 | 권할 위치 | 이유 |
+| --- | --- | --- |
+| 고정된 규칙과 긴 문서 | 맨 앞 | 여러 요청이 같은 접두부를 공유한다 |
+| 오늘 날짜, 요청 번호, 사용자 이름 | 뒤쪽 | 앞에 두면 요청마다 캐시가 처음부터 달라진다 |
+| 이번 질문 | 맨 끝 | 바뀌어도 앞의 완성된 블록을 다시 쓸 수 있다 |
+
+## 검토 범위
+
+실험은 Mac 한 대에서 캐시 경로마다 두 번 실행했다. 합성 장부 하나와 이미지 두 장을 썼으므로 모델의 전반적인 정확도나 다른 장비의 속도를 대표하지 않는다. 접두부 키를 설명하는 Python 모형은 따로 실행해 출력을 확인했다.
+
+## 참고
+
+- [Thinking Machines Lab의 Inkling 2 Mini 공개 글](https://thinkingmachines.ai/news/inkling-2-mini/)
+- [Inkling 2 Mini 모델 카드](https://thinkingmachines.ai/model-card/inkling-2-mini/)
+- [MLX 4비트 변환본](https://huggingface.co/lmstudio-community/Inkling-2-Mini-MLX-4bit)
+- [oMLX 저장소](https://github.com/jundot/omlx)
+- [oMLX의 계층형 캐시를 다룬 글](260213_2313_oMLX_Continuous_Batching_and_Tiered_KV_Cache.md)
