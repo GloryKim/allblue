@@ -14,6 +14,24 @@
 
 예시에서 수집 PC의 유선 IP는 `192.168.0.10`이고 ROS 도메인은 `42`다. 실제 수집 PC의 유선 IP로 바꾸고 양쪽 ROS 노드에 같은 도메인 값을 사용한다. 기존 장치 드라이버와 처리 노드의 작업공간은 평소 실행할 때처럼 활성화한다. [ROS 2용 Zenoh 설치·연결 문서](https://github.com/ros2/rmw_zenoh/blob/jazzy/README.md#installation)
 
+```mermaid
+flowchart LR
+  subgraph cap["수집 PC · 192.168.0.10 · ROS_DOMAIN_ID 42"]
+    cam["카메라 드라이버<br/>Image"]
+    lid["라이다 드라이버<br/>PointCloud2"]
+    rt["rmw_zenohd 라우터<br/>TCP 7447 · 루프백과 유선 IP"]
+  end
+  subgraph prc["처리 PC · Zenoh 클라이언트 모드"]
+    node["처리 노드<br/>쌍 판정과 처리"]
+  end
+  cam -->|"connect 127.0.0.1:7447"| rt
+  lid -->|"connect 127.0.0.1:7447"| rt
+  node -->|"connect tcp/192.168.0.10:7447"| rt
+  rt ==>|"유선 링크로 Image·PointCloud2 전달"| node
+```
+
+수집 PC의 드라이버는 같은 PC의 라우터에 붙고, 처리 PC는 클라이언트로 그 라우터에 접속한다. 두 토픽의 짝은 하드웨어 캡처 타임스탬프나 공통 트리거 ID로 맞춘다.
+
 **양쪽 PC에서 한 번씩 설치한다.**
 
 ```bash
@@ -62,6 +80,26 @@ ros2 topic echo /lidar/points --once --field header --qos-reliability best_effor
 ## Dora-rs 1.2.0으로 연결하는 방법
 
 Dora는 머신별 데몬과 YAML 데이터플로를 제공한다. 두 머신의 Dora 데몬은 **Zenoh**로 서로 연결한다. 센서 SDK에서 Dora Arrow 채널로 직접 발행하는 방식과 양쪽 애플리케이션이 ROS 2를 계속 쓰는 중계 방식을 모두 실험했다. [Dora의 분산 데이터 경로](https://github.com/dora-rs/dora/blob/v1.2.0/docs/architecture.md#distributed-deployment)
+
+```mermaid
+flowchart LR
+  subgraph cap["수집 PC · ROS 도메인 42"]
+    drv["카메라·라이다<br/>ROS 2 노드"]
+    rel1["Dora 중계 노드<br/>직렬화된 ROS 바이트를 Arrow에 담음"]
+    d1["Dora 데몬 capture"]
+    co["Dora 코디네이터<br/>192.168.0.10:6013"]
+  end
+  subgraph prc["처리 PC · ROS 도메인 43"]
+    d2["Dora 데몬 processing"]
+    rel2["Dora 중계 노드<br/>ROS 메시지로 재발행"]
+    node["처리 노드"]
+  end
+  drv --> rel1 --> d1
+  d1 <==>|"Zenoh · 포트 5456"| d2
+  d2 --> rel2 --> node
+  co -.->|"그래프 시작과 관리"| d1
+  co -.-> d2
+```
 
 기존 토픽을 중계할 때는 양쪽 PC에 [Dora 1.2.0 CLI](https://github.com/dora-rs/dora/releases/tag/v1.2.0)를 설치한다. Jazzy의 `rclpy`를 쓸 수 있는 환경에서 아래처럼 Dora Python 의존성을 설치한다. 컨테이너 실험에는 Ubuntu 24.04의 NumPy 1.26과 함께 로드되는 PyArrow 20.0.0을 사용했다.
 
