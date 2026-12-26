@@ -128,11 +128,11 @@ console.log(JSON.stringify(evidence, null, 2));
 
 $$
 r(q)=\begin{cases}
-0 & q<5\\
+0 & q<5\cr
 0.1 & q\geq 5
 \end{cases}
 \qquad
-\operatorname{quote}(q,p)=qp-\lfloor qp\,r(q)\rfloor.
+\operatorname{quote}(q,p)=qp-\lfloor qp\thinspace r(q)\rfloor.
 $$
 
 | 입력 | 기대값 | 별도 Node 실행 | 확인한 조건 |
