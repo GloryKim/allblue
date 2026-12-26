@@ -17,6 +17,20 @@ Qwen 팀은 12월 4일 Hugging Face와 ModelScope에 후학습 가중치를 Apac
 | 기본 지원 문맥 | 1,048,576토큰. 실제 서빙 한도는 런타임 설정과 캐시 여유에 따라 달라짐 |
 | 추론 강도 | `off`, `low`, `high`, `xhigh`. 기본값은 `high` |
 
+```mermaid
+flowchart LR
+  in["텍스트·이미지·동영상"] --> vis["비전 인코더"]
+  vis --> dec
+  subgraph dec["디코더 40층 · 4층 묶음 10회"]
+    direction TB
+    l1["Gated DeltaNet 선형 어텐션 3층"] --> l2["Qwen Sparse Attention 1층"]
+    l2 --> moe["MoE<br/>라우팅 전문가 256개 중 8개 + 공유 전문가 1개"]
+  end
+  dec --> out["텍스트 출력<br/>기본 문맥 1,048,576토큰"]
+  mtp["MTP 모듈 약 20억<br/>후속 토큰 초안"] -.-> out
+  ng["n-gram 임베딩 약 200억"] -.-> dec
+```
+
 활성 파라미터 수는 토큰 처리에 참여하는 가중치 규모를 보여준다. 호스팅에 필요한 메모리에는 전문가 가중치, n-gram 테이블, 문맥 캐시가 함께 영향을 준다. MTP는 여러 후속 토큰을 미리 제안해 생성 속도를 높이는 모듈이다. Qwen은 12월 7일 MTP 모듈을 갱신했고 주 모델 가중치는 그대로 유지했다고 밝혔다. [모델 카드 사양](https://huggingface.co/Qwen/Qwen4-35B-A3B#model-overview) · [vLLM 배포 문서](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B)
 
 ## 성능과 벤치마크
