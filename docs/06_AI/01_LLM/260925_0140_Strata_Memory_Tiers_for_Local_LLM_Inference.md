@@ -120,7 +120,7 @@ CPU 전체 빌드에서는 `dp4a_rdna1_host_test`가 ARM64 Apple Clang에 없는
 
 ### Inkling 2 Mini 전용 Metal 패키지 후속 확인
 
-범용 엔진에 이어 `strata-inkling` 0.1.83의 macOS 패키지도 확인했다. 공식 체크섬과 코드 서명은 검사에 통과했다. 바이너리의 최소 배포 대상은 macOS 15.0이었고, 현재 macOS 14에서는 Metal의 `MTLResidencySetDescriptor`를 찾지 못해 시작이 멈췄다. 이미 설치돼 있던 Inkling 2 Mini MLX 변환본은 oMLX에서 실제 텍스트와 이미지 응답을 얻었다. 이 경로에 사용한 가중치 형식과 접두부 복원 결과는 후속 기사에 기록했다.
+범용 엔진에 이어 `strata-inkling` 0.1.83의 macOS 패키지도 확인했다. 공식 체크섬과 코드 서명은 검사에 통과했다. 바이너리의 최소 배포 대상은 macOS 15.0이었고, 현재 macOS 14에서는 Metal의 `MTLResidencySetDescriptor`를 찾지 못해 시작이 멈췄다. 이미 설치돼 있던 Inkling 2 Mini MLX 변환본은 oMLX에서 실제 텍스트와 이미지 응답을 얻었다. 이 경로에 사용한 가중치 형식과 접두부 복원 결과는 후속 기사에 기록했다. [Inkling 후속 기사](261125_0152_Inkling_2_Mini_Local_Inference_and_KV_Cache.md)
 
 ## 8. 실제 도입에서 모델을 띄우기 전에 확인할 것
 
