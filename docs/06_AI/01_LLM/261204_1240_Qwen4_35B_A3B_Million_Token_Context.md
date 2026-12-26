@@ -14,7 +14,7 @@
 | 2B | 다중 토큰 예측 모듈 약 20억 파라미터 | 초안 생성 경로를 사용할 때 배포하는 가중치와 실행 비용 |
 | 약 57B | 모델 카드의 구성 수치 `35B + 20B + 2B` | 전체 체크포인트를 볼 때의 규모. 바이트 수는 정밀도와 파일 구성에 따라 달라진다 |
 
-전문가 혼합 모델(Mixture of Experts, MoE)에서는 층의 라우터가 현재 토큰의 벡터를 보고 처리할 전문가를 고른다. Qwen4는 각 MoE 층에서 라우팅 전문가 256개 가운데 8개를 고르고 공통 전문가 하나를 함께 실행한다. 라우팅 전문가만 놓고 보면 선택 비율은 $8/256=3.125\%$다. 어텐션, 임베딩, 라우터와 공유 경로도 함께 계산되므로 이 비율을 35B 전체에 곱해 활성 파라미터 수를 구할 수 없다. Qwen 모델 카드는 3B, Hugging Face 기술 소개는 약 3.8B로 제시한다. 운영 계획에는 이 수치를 토큰당 활성 규모의 근사치로 쓰고, 가중치 바이트는 실제 파일이나 서빙 레시피에서 확인한다. [Qwen 모델 사양](https://huggingface.co/Qwen/Qwen4-35B-A3B#model-overview) · [Hugging Face 아키텍처 설명](https://huggingface.co/blog/qwen4#what-is-new-with-qwen4)
+전문가 혼합 모델(Mixture of Experts, MoE)에서는 층의 라우터가 현재 토큰의 벡터를 보고 처리할 전문가를 고른다. Qwen4는 각 MoE 층에서 라우팅 전문가 256개 가운데 8개를 고르고 공통 전문가 하나를 함께 실행한다. 라우팅 전문가만 놓고 보면 선택 비율은 $8/256=0.03125$(3.125%)다. 어텐션, 임베딩, 라우터와 공유 경로도 함께 계산되므로 이 비율을 35B 전체에 곱해 활성 파라미터 수를 구할 수 없다. Qwen 모델 카드는 3B, Hugging Face 기술 소개는 약 3.8B로 제시한다. 운영 계획에는 이 수치를 토큰당 활성 규모의 근사치로 쓰고, 가중치 바이트는 실제 파일이나 서빙 레시피에서 확인한다. [Qwen 모델 사양](https://huggingface.co/Qwen/Qwen4-35B-A3B#model-overview) · [Hugging Face 아키텍처 설명](https://huggingface.co/blog/qwen4#what-is-new-with-qwen4)
 
 라우터의 역할을 단순화하면 아래와 같다. $h_t$는 토큰 $t$의 입력 벡터, $E_i$는 전문가, $w_{t,i}$는 선택한 전문가 출력의 비중이다. 공유 전문가의 출력에도 별도 가중치 $w_{t,s}$를 둔다.
 
@@ -62,7 +62,7 @@ QSA의 작은 인덱서는 과거 토큰을 네 개씩 묶어 각 그룹을 대�
 기준선을 하나 세울 수 있다. QSA의 10개 층에 대해, 단일 요청의 모든 토큰 K와 V를 BF16 그대로 보존한다고 가정한다. 길이 $L$, KV 헤드 수 $H_{KV}=2$, 헤드 차원 $d=256$, 원소당 $b=2$바이트를 넣으면 다음과 같다.
 
 $$
-M_{KV,\mathrm{ref}} = 2\,N_{\mathrm{QSA}}\,L\,H_{KV}\,d\,b
+M_{KV,\mathrm{ref}} = 2\thinspace N_{\mathrm{QSA}}\thinspace L\thinspace H_{KV}\thinspace d\thinspace b
 $$
 
 | 문맥 길이 $L$ | 동일한 BF16 기준에서 QSA 10층의 K·V 바이트 |
