@@ -6,6 +6,21 @@
 
 Meta는 2026년 12월 18일(UTC) Muse Glimmer 1.5를 발표하고 Apache 2.0 가중치와 별도 로컬 추론 엔진 `muse-inference`를 공개했다. 모델 소개 페이지에는 분 단위 게시 시각이 없어 파일명의 `261219_0616`은 Meta의 공식 출시 게시물 시각인 **12월 19일 06시 16분 KST**를 썼다. Hugging Face의 GGUF 릴리스 커밋은 같은 날 06시 07분 KST로 기록돼 있다. [공식 모델 페이지](https://dev.meta.ai/models/muse-glimmer) · [Meta 연구 발표](https://research.meta.ai/blog/muse-glimmer-1-5) · [공식 출시 게시물](https://x.com/AIatMeta/status/2134035004175028414) · [GGUF 릴리스 커밋](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/commit/bbc8a6ab0a85539b4c45ec3712d09414fd3b1726)
 
+| 시각 (KST) | 일어난 일 |
+| --- | --- |
+| 2026-12-19 06:07 | Hugging Face에 GGUF 릴리스 커밋 |
+| 2026-12-19 06:16 | Meta의 공식 출시 게시물 |
+
+### 먼저 알아둘 말
+
+| 용어 | 쉬운 설명 |
+| --- | --- |
+| 증류 | 경험 많은 선생님의 풀이를 보고 작은 모델이 배우는 과정 |
+| 지역 어텐션 | 최근 몇 쪽만 펼쳐 놓고 읽는 방식. 책이 길어져도 펼친 쪽 수는 같다 |
+| 전체 어텐션 | 처음부터 끝까지 모두 찾아볼 수 있는 방식. 책이 길수록 자리를 많이 차지한다 |
+| KV 캐시 | 이미 읽은 내용을 다시 계산하지 않도록 적어 둔 메모 |
+| 시각 프로젝터 | 그림에서 뽑은 정보를 언어 모델이 읽을 수 있는 형태로 바꾸는 부품 |
+
 ## 1. 1.0에서 바뀐 부분과 유지한 부분
 
 | 항목 | Muse Glimmer 1.0 | Muse Glimmer 1.5 |
@@ -72,6 +87,56 @@ Meta 추정에서 가중치와 100만 토큰 KV 캐시의 합은 INT4 22.1 GiB, 
 ### 3.2 DFlash-2가 바꾸는 비용은 생성 쪽에 있다
 
 일반 디코딩은 한 토큰씩 생성한다. 추측 디코딩에서는 더 작은 DFlash-2가 다음 토큰 묶음을 제안하고 기준 모델이 한 번에 확인한다. 제안이 잘 맞을수록 기준 모델의 순차 실행을 줄일 수 있다. 추천한 토큰이 덜 맞거나 이미 배치를 크게 묶어 처리하고 있으면 초안 계산과 추가 메모리가 이득을 줄인다. 공개 설정은 사용 중인 체크포인트와 같은 버전의 초안 모델을 고르도록 한다. 프롬프트를 읽는 프리필, 첫 토큰까지 시간, 최종 답변까지 걸린 시간은 각각 따로 측정해야 한다. [DFlash-2 설정과 적용 범위](https://dev.meta.ai/docs/muse-glimmer/spec-decode) · [Meta 모델 카드의 초안 모델 표](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B)
+
+#### 짐작을 섞어도 결과가 달라지지 않는 이유
+
+작은 모델의 짐작을 쓰면 답의 질이 떨어질 것 같지만, 큰 모델이 가장 높은 확률의 토큰만 고르는 방식(greedy)에서는 그렇지 않다. 큰 모델이 모든 짐작을 검사하고, 처음 틀린 곳부터 자기 답으로 바꾸기 때문이다. 다음은 정해진 규칙으로 숫자를 만드는 함수를 모델 대신 쓴 모형이다.
+
+```python
+def target(tokens):
+    """정답을 정하는 큰 모델 역할. 앞 두 토큰으로 다음 토큰이 정해진다"""
+    return (tokens[-1] * 3 + tokens[-2] + 1) % 11
+
+def draft(tokens):
+    """작은 모델 역할. 가끔 틀린다"""
+    guess = target(tokens)
+    return (guess + 1) % 11 if len(tokens) % 5 == 0 else guess
+
+def plain(tokens, n):
+    tokens = list(tokens)
+    for _ in range(n):
+        tokens.append(target(tokens))
+    return tokens, n
+
+def speculative(tokens, n, width):
+    tokens, goal, rounds = list(tokens), len(tokens) + n, 0
+    while len(tokens) < goal:
+        trial = list(tokens)
+        for _ in range(width):
+            trial.append(draft(trial))
+        rounds += 1                               # 큰 모델이 묶음을 한 번 검사
+        for i in range(len(tokens), len(trial)):
+            answer = target(trial[:i])
+            tokens.append(answer)
+            if answer != trial[i]:                # 처음 틀린 곳에서 멈춘다
+                break
+        else:
+            tokens.append(target(tokens))         # 모두 맞으면 하나 더 얻는다
+    return tokens[:goal], rounds
+
+base, steps = plain([1, 2], 200)
+for width in (1, 3, 7):
+    out, rounds = speculative([1, 2], 200, width)
+    print(f"초안 {width}개: 결과 동일 {out == base}, 큰 모델 실행 {steps} → {rounds}회")
+```
+
+```text
+초안 1개: 결과 동일 True, 큰 모델 실행 200 → 120회
+초안 3개: 결과 동일 True, 큰 모델 실행 200 → 80회
+초안 7개: 결과 동일 True, 큰 모델 실행 200 → 41회
+```
+
+결과는 같고 큰 모델을 부르는 횟수만 줄었다. 다만 한 번 부를 때 검사하는 토큰이 늘어나므로 횟수가 5분의 1이 됐다고 5배 빨라지는 것은 아니다. 이 모형의 초안은 다섯 번에 한 번꼴로만 틀리며, 실제 채택률은 글의 종류에 따라 다르다. 실제 GPU 계산에서는 묶음 크기에 따른 반올림 차이로 결과가 갈릴 수도 있다.
 
 ## 4. 코딩 점수의 상승과 시각·지식 평가의 편차
 
