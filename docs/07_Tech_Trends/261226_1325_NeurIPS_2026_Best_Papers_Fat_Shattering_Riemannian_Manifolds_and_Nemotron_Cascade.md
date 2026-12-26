@@ -77,7 +77,7 @@ flowchart LR
 RL 알고리즘은 모든 단계에서 같다. GRPO를 엄격한 온폴리시로 돌리고, KL 항을 제거하며 토큰 단위 손실을 쓴다. 그룹 $G$개의 응답 보상 $r_i$로 이점을 정규화하므로 사실상 그룹 정규화 보상의 REINFORCE가 된다.
 
 $$
-\hat{A}_{i,t} = \frac{r_i - \operatorname{mean}(\lbrace r_j\rbrace _{j=1}^{G})}{\operatorname{std}(\lbrace r_j\rbrace _{j=1}^{G})}
+\hat{A}_{i,t} = \frac{r_i - \mathrm{mean}(\lbrace r_j\rbrace _{j=1}^{G})}{\mathrm{std}(\lbrace r_j\rbrace _{j=1}^{G})}
 $$
 
 IF-RL의 사고 모델용 보상은 규칙 검증 $R_{IF}\in\lbrace 0,1\rbrace$과 보상 모델 점수를 합친다. 규칙 검증만 쓰면 "300단어 이내로 요약"이라는 지시를 어설프게 지켜도 만점이 나와 RLHF에서 얻은 정렬 품질이 떨어졌기 때문이다.
@@ -85,7 +85,7 @@ IF-RL의 사고 모델용 보상은 규칙 검증 $R_{IF}\in\lbrace 0,1\rbrace$�
 $$
 r_i =
 \begin{cases}
-R_{IF}(o_i) + \operatorname{sigmoid}\big(\hat{R}_{RM}(o_i)\big) & R_{IF}(o_i)=1 \cr
+R_{IF}(o_i) + \mathrm{sigmoid}\big(\hat{R}_{RM}(o_i)\big) & R_{IF}(o_i)=1 \cr
 0 & \text{otherwise}
 \end{cases}
 $$
@@ -138,7 +138,7 @@ $$
 
 ### 5.1 팻 셔터링 차원이 무엇인가
 
-이진 분류의 학습 이론은 VC 차원이 유한할 때 그리고 그때만 균등 수렴과 불가지론적 학습이 가능하다는 PAC 학습의 기본 정리로 요약된다. 실수값 함수 클래스 $\mathcal{F}\subset[-R,R]^{\mathcal{X}}$에서는 VC 차원 자리에 **팻 셔터링 차원**(fat-shattering dimension)이 온다. $\operatorname{fat}_\gamma(\mathcal{F})$는 점 $x_1,\dots,x_d$와 문턱값 $r_1,\dots,r_d$가 있어, 모든 부호 패턴 $b\in\lbrace \pm1\rbrace ^d$에 대해 다음을 만족하는 함수 $f\in\mathcal{F}$가 존재하는 가장 큰 $d$다.
+이진 분류의 학습 이론은 VC 차원이 유한할 때 그리고 그때만 균등 수렴과 불가지론적 학습이 가능하다는 PAC 학습의 기본 정리로 요약된다. 실수값 함수 클래스 $\mathcal{F}\subset[-R,R]^{\mathcal{X}}$에서는 VC 차원 자리에 **팻 셔터링 차원**(fat-shattering dimension)이 온다. $\mathrm{fat}_\gamma(\mathcal{F})$는 점 $x_1,\dots,x_d$와 문턱값 $r_1,\dots,r_d$가 있어, 모든 부호 패턴 $b\in\lbrace \pm1\rbrace ^d$에 대해 다음을 만족하는 함수 $f\in\mathcal{F}$가 존재하는 가장 큰 $d$다.
 
 $$
 f(x_i) \ge r_i + \tfrac{\gamma}{2} \thickspace \thickspace (b_i=+1), \qquad f(x_i) \le r_i - \tfrac{\gamma}{2} \thickspace \thickspace (b_i=-1)
@@ -186,11 +186,11 @@ $x=1$에서 함수값은 −1부터 1까지이므로 위아래로 벌릴 수 있
 
 1. $\mathcal{F}$는 $\gamma/2$ 스케일에서 불가지론적으로 학습 가능하다.
 2. $\mathcal{F}$는 스케일 $\gamma$에서 균등 수렴한다.
-3. 모든 $\gamma'>\gamma$에 대해 $\operatorname{fat}_{\gamma'}(\mathcal{F})<\infty$.
+3. 모든 $\gamma'>\gamma$에 대해 $\mathrm{fat}_{\gamma'}(\mathcal{F})<\infty$.
 
-이전에는 Bartlett와 Long(1998)이 (1)⇒(3)과 (2)⇒(3)을 보였지만, 유한 차원에서 균등 수렴을 얻는 방향은 스케일을 두 배로 키워야 했다. Long(2001)이 학습 가능성의 스케일 간극을 메웠지만 표본 복잡도가 $\tilde{O}(d/\varepsilon^3)$이었다. 이 논문은 새 함의 (3)⇒(2)를 보여 균등 수렴을 최적 스케일에서 얻고, ERM으로 학습 가능성도 따라오게 해 표본 복잡도를 $d=\operatorname{fat}_\gamma(\mathcal{F})$에 대해 $\tilde{O}(d/\varepsilon^2)$로 낮췄다. 로그 인자를 없애는 문제는 열려 있다. [Scale-Sensitive Shattering 논문 정리 1](https://arxiv.org/abs/2605.13684)
+이전에는 Bartlett와 Long(1998)이 (1)⇒(3)과 (2)⇒(3)을 보였지만, 유한 차원에서 균등 수렴을 얻는 방향은 스케일을 두 배로 키워야 했다. Long(2001)이 학습 가능성의 스케일 간극을 메웠지만 표본 복잡도가 $\tilde{O}(d/\varepsilon^3)$이었다. 이 논문은 새 함의 (3)⇒(2)를 보여 균등 수렴을 최적 스케일에서 얻고, ERM으로 학습 가능성도 따라오게 해 표본 복잡도를 $d=\mathrm{fat}_\gamma(\mathcal{F})$에 대해 $\tilde{O}(d/\varepsilon^2)$로 낮췄다. 로그 인자를 없애는 문제는 열려 있다. [Scale-Sensitive Shattering 논문 정리 1](https://arxiv.org/abs/2605.13684)
 
-기술적 열쇠는 경험적 $\ell_\infty$ 피복수(covering number)를 패킹수를 거치지 않고 직접 묶는 것이다. 패킹을 거치면 스케일을 잃는다. 이 방식으로 얻은 정리 2는 메트릭 엔트로피 $H(\mathcal{F},\gamma,n)=\log N(\mathcal{F},\gamma,n)$의 성장을 스케일 구간별로 가른다. $\gamma^\star=\inf\lbrace \gamma>0:\operatorname{fat}_\gamma(\mathcal{F})<\infty\rbrace$라 할 때:
+기술적 열쇠는 경험적 $\ell_\infty$ 피복수(covering number)를 패킹수를 거치지 않고 직접 묶는 것이다. 패킹을 거치면 스케일을 잃는다. 이 방식으로 얻은 정리 2는 메트릭 엔트로피 $H(\mathcal{F},\gamma,n)=\log N(\mathcal{F},\gamma,n)$의 성장을 스케일 구간별로 가른다. $\gamma^\star=\inf\lbrace \gamma>0:\mathrm{fat}_\gamma(\mathcal{F})<\infty\rbrace$라 할 때:
 
 | 스케일 $\gamma$ | 엔트로피 성장 | 비고 |
 | --- | --- | --- |
@@ -206,7 +206,7 @@ $x=1$에서 함수값은 −1부터 1까지이므로 위아래로 벌릴 수 있
 
 > 모든 유계 IPM은 (1) 추정 가능하여 강하게 평가 가능하거나, (2) 곱셈 상수 $c<3$에서는 약하게도 평가할 수 없지만 $c=3$에서는 항상 약하게 평가 가능하다.
 
-세부 판별은 명제 1이 준다. 모든 $\gamma>0$에서 $\operatorname{fat}_\gamma(\mathcal{F})<\infty$이면 추정 가능하고, 어떤 $\gamma\in(0,1/2)$에서 $\operatorname{fat}_\gamma(\mathcal{F})=\infty$이면 최적 스케일 $c=3$으로 약하게 평가 가능하다. 이 이분법은 이전 ICML 2026 연구가 $\lbrace 0,1\rbrace$ 값 검사 함수에서 보인 결과를 실수값으로 확장한 것이다. 논문은 스케일 손실 2배를 1배로 줄이는 양적 개선이 없으면 논증이 무너져 의미 있는 보장이 나오지 않는다고 강조한다. 유한 도메인 크기 $N$에서는 모든 유계 IPM이 $O(N/\varepsilon^2)$ 표본으로 추정 가능해서, 이분법은 무한 도메인에서 의미가 있다. 이 밖에 쌍대 클래스와 $\ell_\infty$-1-립시츠 집계에 대해 균등 수렴이 보존된다는 닫힘 성질도 보인다. [Scale-Sensitive Shattering 논문 1.1~1.2절](https://arxiv.org/abs/2605.13684)
+세부 판별은 명제 1이 준다. 모든 $\gamma>0$에서 $\mathrm{fat}_\gamma(\mathcal{F})<\infty$이면 추정 가능하고, 어떤 $\gamma\in(0,1/2)$에서 $\mathrm{fat}_\gamma(\mathcal{F})=\infty$이면 최적 스케일 $c=3$으로 약하게 평가 가능하다. 이 이분법은 이전 ICML 2026 연구가 $\lbrace 0,1\rbrace$ 값 검사 함수에서 보인 결과를 실수값으로 확장한 것이다. 논문은 스케일 손실 2배를 1배로 줄이는 양적 개선이 없으면 논증이 무너져 의미 있는 보장이 나오지 않는다고 강조한다. 유한 도메인 크기 $N$에서는 모든 유계 IPM이 $O(N/\varepsilon^2)$ 표본으로 추정 가능해서, 이분법은 무한 도메인에서 의미가 있다. 이 밖에 쌍대 클래스와 $\ell_\infty$-1-립시츠 집계에 대해 균등 수렴이 보존된다는 닫힘 성질도 보인다. [Scale-Sensitive Shattering 논문 1.1~1.2절](https://arxiv.org/abs/2605.13684)
 
 ## 6. 메트릭 유사도 분석(MSA): 표현을 다양체의 내재 기하로 비교한다
 
@@ -231,7 +231,7 @@ $$
 $G'=I$이면 가장 덜 늘어나는 방향과 가장 많이 늘어나는 방향의 비율을 잰다. 이는 힐베르트 사영 메트릭의 유계 단조 재매개화이며 분리성, 대칭성, 삼각부등식을 만족하는 유사 거리(pseudodistance)다. MSA는 이를 입력 다양체 위에서 부피 형식으로 평균 낸 값이다.
 
 $$
-d_{MSA}(\varphi_1,\varphi_2) = \frac{1}{\operatorname{Vol}_g(\mathcal{M})}\int_{\mathcal{M}} d_{SR}\big(G_{\varphi_1}(p),\thinspace G_{\varphi_2}(p)\big)\thinspace d\mathrm{vol}_g(p)
+d_{MSA}(\varphi_1,\varphi_2) = \frac{1}{\mathrm{Vol}_g(\mathcal{M})}\int_{\mathcal{M}} d_{SR}\big(G_{\varphi_1}(p),\thinspace G_{\varphi_2}(p)\big)\thinspace d\mathrm{vol}_g(p)
 $$
 
 적분은 큐베이처나 몬테카를로로 근사하므로 이미지처럼 다양체가 명시되지 않아도 쓸 수 있다. 증명된 성질은 상태 공간 회전 불변(명제 2.5)과 국소 좌표 전환 불변(명제 2.6)이며, 스케일 불변과 유계성도 갖는다. 논문의 표 1에서 Procrustes, CKA, RSA는 내재 기하 항목에서 모두 × 표시이고, 유계성은 Procrustes에서 ×다. 또한 비선형 CKA·RSA 변형이 당김 메트릭으로 표현됨을 보여 방법 간 수학적 관계를 세운다. [MSA 논문 2장](https://arxiv.org/abs/2603.28764)
