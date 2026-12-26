@@ -8,6 +8,21 @@
 
 Rune 앱은 현재 상태를 받는 Rust 함수에서 `El` 요소 트리를 만든다. 예를 들어 버튼을 누르면 핸들러가 상태를 바꾸고, Rune이 뷰를 다시 평가해 목표 위치와 스타일을 계산한다. 개발자가 부여한 `.key(...)`는 업데이트 전후에 같은 요소를 식별하는 데 쓰인다. 런타임은 계산된 트리를 유지하며, 애니메이션 중에는 보존한 스프링 상태를 매 프레임 진행할 수 있다. 버튼의 목표 위치가 한 번 정해지면 이동 중인 매 프레임마다 뷰 함수를 호출할 필요가 없다. [Rune 코어 API 문서](https://github.com/anomalyco/rune/blob/dev/crates/rune/README.md) · [Rune 프레임 처리 구조](https://github.com/anomalyco/rune/blob/dev/ARCHITECTURE.md#one-frame-os-event-to-present)
 
+```mermaid
+flowchart LR
+  st["앱 상태"] --> view["Rust 뷰 함수"]
+  view --> tree["El 요소 트리<br/>key로 요소 식별"]
+  tree --> lay["레이아웃·텍스트<br/>목표 위치와 스타일 계산"]
+  lay --> draw["그리기 데이터"]
+  draw --> gpu["GPU 백엔드<br/>Metal · D3D12 · Vulkan"]
+  draw --> cpu["CPU 렌더링"]
+  draw --> web["WebAssembly 캔버스<br/>WebGPU · WebGL2"]
+  gpu --> scr["화면"]
+  cpu --> scr
+  web --> scr
+  ev["입력 이벤트"] -->|"핸들러가 상태 변경"| st
+```
+
 | 구성 | 역할 |
 | --- | --- |
 | 레이아웃과 텍스트 | 요소의 크기·위치를 계산하고, 줄바꿈과 문자 배치를 처리해 화면에 그릴 데이터를 만든다. `rune-text`는 텍스트 배치, 글꼴 탐색, 글리프 래스터화를 맡는다. |
@@ -29,6 +44,24 @@ Rune의 헤드리스 도구는 창을 열지 않고 화면을 PNG로 저장하�
 | 웹 UI | `packages/desktop/apps/web`이 공유 UI를 WebAssembly로 빌드한다. 일반 배포판의 `opencode serve`는 이 번들을 제공한다. |
 | 서버와 터미널 클라이언트 | OpenCode 서버가 세션과 에이전트 작업을 제공한다. CLI와 TUI는 별도 구성 요소다. 데스크톱은 로컬 OpenCode 서비스를 발견하거나 시작하고, 원격 서버에 연결할 수도 있다. |
 | 데스크톱 안의 웹 브라우저 | 웹사이트를 여는 Chromium Embedded Framework(CEF) 기반 별도 프로세스다. `opencode serve`로 접속하는 웹 UI와 용도가 다르다. |
+
+```mermaid
+flowchart TB
+  srv["OpenCode 서버<br/>세션과 에이전트 작업"]
+  subgraph cl["2.6.0 클라이언트"]
+    desk["데스크톱 앱<br/>apps/desktop · Rust와 Rune"]
+    webui["웹 UI<br/>apps/web · WebAssembly<br/>opencode serve가 제공"]
+  end
+  crates["공유 crates<br/>UI와 세션 구성 요소"]
+  cef["CEF 기반 내장 브라우저<br/>별도 프로세스"]
+  cli["CLI · TUI<br/>별도 구성 요소"]
+  desk --> srv
+  webui --> srv
+  cli --> srv
+  crates -.-> desk
+  crates -.-> webui
+  desk -.-> cef
+```
 
 소스 트리에서는 `apps/desktop`과 `apps/web`이 실행 대상을 나누고, `crates/` 아래의 UI와 세션 구성 요소를 공유한다. [OpenCode 전환 PR #70567](https://github.com/anomalyco/opencode/pull/70567) · [웹 서버 연결 화면 PR #70593](https://github.com/anomalyco/opencode/pull/70593) · [데스크톱 워크스페이스 구성](https://github.com/anomalyco/opencode/blob/dev/packages/desktop/README.md) · [로컬 서비스 연결 안내](https://github.com/anomalyco/opencode-rune/blob/dev/docs/trying-opencode-rune.md)
 
