@@ -5,76 +5,86 @@
  * Run this file with Bun to start the examples in source order. To run one
  * example independently, copy its complete block into the TypeScript file
  * named in the header, then run that file with Bun. Per-example Try commands
- * use the original ports (30NN), except [58], which prints a Unix socket path.
+ * use port 3000 + the example number, except [77], which prints a Unix socket path.
  *
- * Read BEGINNER [01]-[20], INTERMEDIATE [21]-[56], then ADVANCED [57]-[81].
+ * Read BEGINNER [01]-[25], INTERMEDIATE [26]-[75], then ADVANCED [76]-[107].
  * The English comments explain how each API works. The Korean notes and
  * commands are included alongside them. FIXED and UPDATED mark lessons
  * from the original examples.
  *
  * Levels
- *   Beginner      01 hello, 02 HTML, 03 JSON + routes, 04 path params,
- *                 05 per-method handlers, 06 query, 07 request body,
- *                 08 static file, 09 cookies, 10 static Response / redirect,
- *                 11 error handler, 12 data formats, 13 hashing & ids,
- *                 14 file API, 15 markdown & escaping, 16 compression,
- *                 17 ★ HTTP server, 18 ★ passwords, 19 stdlib utilities,
- *                 20 ◆ runtime & library versions
- *   Intermediate  21 WebSocket echo, 22 CORS, 23 upload, 24 SSE,
- *                 25 bearer auth, 26 middleware, 27 static directory,
- *                 28 streaming, 29 ws pub/sub, 30 REST CRUD, 31 bun:sqlite,
- *                 32 ◆ SQLite 3.54 rules + authorizer, 33 metrics,
- *                 34 rate limit, 35 graceful stop, 36 Range, 37 session,
- *                 38 validation 422, 39 paging + If-Match, 40 ETag / 304,
- *                 41 NDJSON, 42 slow & flaky, 43 CSRF, 44 HTMLRewriter,
- *                 45 Bun.cron, 46 shell & spawn, 47 ★ bun test,
- *                 48 toolchain, 49 ★ WebSockets, 50 ★ Bun.sql,
- *                 51 ★ Bun.redis, 52 ★ Bun.s3, 53 ★ Bun Shell,
- *                 54 fetch extras, 55 Bun.secrets, 56 ◆ RSA signatures
- *   Advanced      57 server.reload, 58 unix socket, 59 reverse proxy,
- *                 60 timeouts, 61 route priority, 62 TLS,
- *                 63 ◆ TLS certificate errors, 64 HTTP/3, 65 HTML import,
- *                 66 ws backpressure, 67 JWT, 68 mini framework,
- *                 69 integration, 70 hardening, 71 ws.publish vs
- *                 server.publish, 72 background jobs, 73 WebSocket RPC,
- *                 74 image service, 75 file vault, 76 workers, 77 TCP/UDP,
- *                 78 client patterns, 79 spawn IPC, 80 ★ frontend, 81 ★ FFI
+ *   Beginner      01 hello, 02 HTML, 03 JSON + routes, 04 path params, 05
+ *                 per-method handlers, 06 query, 07 request body, 08
+ *                 static file, 09 ◇ CSS modules, 10 cookies, 11
+ *                 static Response / redirect, 12 error handler, 13 data formats,
+ *                 14 hashing & ids, 15 file API, 16 markdown & escaping, 17
+ *                 compression, 18 ★ HTTP server, 19 ◇ serve defaults, 20
+ *                 ★ passwords, 21 stdlib utilities, 22 ◇ util.diff, 23
+ *                 ◇ Bun.diff, 24 ◇ Promise.allKeyed, 25 ◆ runtime versions
+ *   Intermediate  26 WebSocket echo, 27 CORS, 28 upload, 29 ◇ ZIP + patch, 30
+ *                 ◇ node:zlib ZIP, 31 SSE, 32 bearer auth, 33 middleware, 34
+ *                 static directory, 35 streaming, 36 ws pub/sub, 37 REST CRUD,
+ *                 38 bun:sqlite, 39 ◆ SQLite 3.54, 40 ◇ node:sqlite close, 41
+ *                 ◇ SQLite functions, 42 metrics, 43 rate limit, 44
+ *                 graceful stop, 45 Range, 46 session, 47 validation 422, 48
+ *                 paging + If-Match, 49 ETag / 304, 50 NDJSON, 51 slow & flaky,
+ *                 52 CSRF, 53 HTMLRewriter, 54 Bun.cron, 55 shell & spawn, 56
+ *                 ◇ shell env, 57 ◇ exit code 13, 58 ★ bun test, 59 ◇ Vitest, 60
+ *                 ◇ lint & fmt, 61 toolchain, 62 ◇ import.meta.glob, 63
+ *                 ◇ .d.ts build, 64 ★ WebSockets, 65 ★ Bun.sql, 66
+ *                 ◇ COPY & cancel, 67 ★ Bun.redis, 68 ◇ Redis bytes, 69
+ *                 ◇ Redis INCREX, 70 ★ Bun.s3, 71 ★ Bun Shell, 72 fetch extras,
+ *                 73 ◇ FetchSession, 74 Bun.secrets, 75 ◆ RSA signatures
+ *   Advanced      76 server.reload, 77 unix socket, 78 reverse proxy, 79
+ *                 timeouts, 80 route priority, 81 TLS, 82 ◆ TLS cert errors, 83
+ *                 ◇ HTTP/2, 84 HTTP/3, 85 HTML import, 86 ws backpressure, 87
+ *                 ◇ ws pause/resume, 88 JWT, 89 mini framework, 90 integration,
+ *                 91 hardening, 92 ws.publish vs server.publish, 93
+ *                 background jobs, 94 WebSocket RPC, 95 image service, 96
+ *                 ◇ JPEG maxBytes, 97 file vault, 98 workers, 99 ◇ ?worker, 100
+ *                 TCP/UDP, 101 client patterns, 102 spawn IPC, 103
+ *                 ◇ bun compile, 104 ★ frontend, 105 ◇ Bun.plugin, 106 ★ FFI,
+ *                 107 ◇ Wasm import source
  *
- * ◆ Added for Bun 1.4.5, a security release with no new APIs: what it
- *   changed is shown live in [20] versions, [32] SQLite 3.54,
- *   [56] RSA + SHA-3 signatures and [63] TLS error codes. The numbers
- *   were reassigned so that every level stays in one continuous range.
+ * ◇ Added for Bun 1.5.0 (December 2026): 26 examples for its new features
+ *   and behaviour changes, plus a few built-ins the file did not cover yet.
+ * ◆ Added for Bun 1.4.5, a security release with no new APIs: [25] versions,
+ *   [39] SQLite 3.54, [75] RSA + SHA-3 signatures and [82] TLS error codes.
+ *   The numbers are reassigned so that every level stays one continuous range.
  *
  * ★ The ten official bun.com showcase samples, each with a full version
- *   HTTP server [17], Passwords [18], Testing [47], WebSockets [49],
- *   PostgreSQL [50], Redis [51], S3 [52], Shell [53], Frontend [80], FFI [81]
+ *   HTTP server [18], Passwords [20], Testing [58], WebSockets [64],
+ *   PostgreSQL [65], Redis [67], S3 [70], Shell [71], Frontend [104], FFI [106]
  *
- * The bun toolchain (explained and run live in [47] and [48])
+ * The bun toolchain (explained and run live in [58] and [61])
  *   bun run     run TS/JS directly, package.json scripts, --watch, --hot
  *   bun install npm-compatible installs, text lockfile bun.lock
- *   bun test    Jest-compatible test runner
+ *   bun test    Jest- and Vitest-compatible test runner
  *   bun build   bundler for browser/server, --compile for executables
  *   bun check   type checker reporting the same errors as tsc
  *   bun fmt     Prettier-compatible formatter, --check for CI
+ *   bun lint    ESLint/oxlint-compatible linter (new in 1.5.0)
+ *   bun compile AOT-compiles to a native executable (new in 1.5.0)
  *
- * Run
- *   bun _certs/allblue.ts
+ * Run (Bun 1.5.0 or newer)
+ *   bun allblue.ts
  *   bun --hot path/to/copied_example.ts   reload that example on save
  * Copy individual examples to run them separately. Ctrl+C exits the process.
- * Example [35] demonstrates draining its own listener before closing it.
+ * Example [44] demonstrates draining its own listener before closing it.
  *
  * Platforms
  *   Wherever Bun runs: macOS 13+ (arm64, x64), Linux (x64, arm64; glibc 2.17+
  *   or musl), Windows 10 1809+ (x64, arm64). OS-specific parts adapt:
- *   the unix socket path, the C library names in [81], and Bun Shell builtins
+ *   the unix socket path, the C library names in [106], and Bun Shell builtins
  *   (cat, echo, ls) instead of external programs. External programs that
  *   may be missing (gzip, git) are skipped when appropriate.
  *
  * Optional services (opt-in, so nothing real is touched by default)
- *   BUN_DEMO_PG_URL=postgres://...  [50] uses PostgreSQL, else in-memory SQLite
- *   BUN_DEMO_REDIS_URL=redis://...  [51] uses Redis, else an in-process RESP3 toy
- *   BUN_DEMO_S3=1 + S3_* variables  [52] reads/writes a bucket, else presign only
- *   BUN_DEMO_SECRETS=1              [55] uses the OS keychain, else disabled
+ *   BUN_DEMO_PG_URL=postgres://...  [65] uses PostgreSQL, else in-memory SQLite
+ *   BUN_DEMO_REDIS_URL=redis://...  [67] uses Redis, else an in-process RESP3 toy
+ *   BUN_DEMO_PG_URL / _REDIS_URL    [66] / [68] [69] need them, else answer 503
+ *   BUN_DEMO_S3=1 + S3_* variables  [70] reads/writes a bucket, else presign only
+ *   BUN_DEMO_SECRETS=1              [74] uses the OS keychain, else disabled
  *
  * Runtime files
  *   Examples that write beside the script keep their files in separate
@@ -86,41 +96,42 @@
  *   - On macOS, bun:sqlite and node:sqlite use the SYSTEM SQLite (3.51.0 on
  *     the development Mac), not the bundled 3.54.1. Database.setCustomSQLite()
  *     switches BOTH to another libsqlite3; allblue.ts uses Homebrew's
- *     (3.54.1) when installed. The selection is process-wide; see [17], [20] and [32].
+ *     (3.54.1) when installed. The selection is process-wide; see [18], [25] and [39].
  *   - An expired certificate reports CERT_HAS_EXPIRED in fetch() and in
- *     node:tls, even when it is also untrusted or trusted via `ca` ([63]).
- *   - Bun.serve `development` defaults to TRUE unless NODE_ENV=production.
- *     Without an `error()` handler, a thrown error then returns Bun's HTML
- *     error page, which contains the error message, stack and source code.
+ *     node:tls, even when it is also untrusted or trusted via `ca` ([82]).
+ *   - (changed in 1.5.0) Bun.serve `development` defaults to FALSE; use
+ *     --hot, --watch or `development: true`. In development mode a thrown
+ *     error without an `error()` handler returns a page that shows the
+ *     message, stack and source code ([12], [19]).
  *   - A method missing from a { GET, POST } route object is NOT answered 405:
  *     the request falls through to `fetch` (or a default 404) ([05]).
  *   - `await req.json()` THROWS on invalid JSON. Without try/catch the
- *     request ends as a 500 ([05], [30]).
+ *     request ends as a 500 ([05], [37]).
  *   - `new Response(Bun.file(path))` answers HEAD and `Range: bytes=a-b`
- *     (206) automatically and sets Content-Length, but adds no ETag ([36]).
+ *     (206) automatically and sets Content-Length, but adds no ETag ([45]).
  *   - A handler that awaits longer than idleTimeout MAY be reset
- *     (ECONNRESET), depending on timing; server.timeout(req, 0) is reliable ([60]).
- *   - A closed WebSocket is removed from all its topics automatically ([71]).
+ *     (ECONNRESET), depending on timing; server.timeout(req, 0) is reliable ([79]).
+ *   - A closed WebSocket is removed from all its topics automatically ([92]).
  *   - Bun.markdown.html() keeps raw HTML unless you pass { tagFilter: true,
- *     noHtmlBlocks: true, noHtmlSpans: true }, and keeps javascript: links ([15]).
+ *     noHtmlBlocks: true, noHtmlSpans: true }, and keeps javascript: links ([16]).
  *   - Bun Shell does not accept an input AND an output redirect on one
  *     command: `gzip -9 < ${res} > out.gz` (the bun.com Shell sample) throws
- *     a parse error; `gzip -9 < ${res} | cat > out.gz` works ([53]).
+ *     a parse error; `gzip -9 < ${res} | cat > out.gz` works ([71]).
  *   - $`...`.env({ A: "1" }) REPLACES the environment ($HOME is then empty);
- *     spread process.env in to add a variable ([53]).
+ *     spread process.env in to add a variable ([71]).
  *   - bcrypt reads only the first 72 bytes of a password, also in Bun;
- *     argon2id (the default) has no such limit ([18]).
- *   - Bun.sql(obj, "a", "b") inserts only the listed columns ([50]).
+ *     argon2id (the default) has no such limit ([20]).
+ *   - Bun.sql(obj, "a", "b") inserts only the listed columns ([65]).
  *   - In a compiled binary, import.meta.dir is read-only (/$bunfs/root) and
  *     process.execPath is the binary itself (see the local BASE_DIR and BUN_CHILD_ENV notes).
  * ==========================================================================*/
 
 // ============================================================================
-// BEGINNER [01]-[20]
+// BEGINNER [01]-[25]
 // ============================================================================
 
 // ========== [01] 01_hello.ts ==========
-// ★ IMPORTANT — first step towards the official bun.com sample "HTTP server"; full version: [17].
+// ★ IMPORTANT — first step towards the official bun.com sample "HTTP server"; full version: [18].
 // Level: Beginner. The smallest possible server.
 // Bun.serve() starts an HTTP server and returns a Server object at once
 // (no callback, no .listen()). `fetch` is called for EVERY request and must
@@ -439,7 +450,7 @@ console.log(`07 body → ${server.url}`);
 // so the bytes never enter JavaScript. Content-Type comes from the file
 // extension, and (verified on 1.4.4) HEAD and Range requests are handled
 // for you. A missing file makes the response fail with a 500 / ENOENT, so
-// check `await file.exists()` when the file may not be there ([27] does).
+// check `await file.exists()` when the file may not be there ([34] does).
 {
 // 08. 정적 파일 — Bun.file + Response
 // 실행: bun --hot 08_static.ts
@@ -497,22 +508,48 @@ const server = Bun.serve({
 console.log(`08 static → ${server.url}`);
 }
 
-// ========== [09] 09_cookies.ts ==========
+// ========== [09] 09_css_module.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Beginner.
+// The runtime understands the same import forms as the bundler. A
+// `.module.css` file exports its class names (scoped, so two files can both
+// define `.badge`), and `?inline` returns the CSS source as a string. Before
+// 1.5.0 a CSS module imported at run time did not give you the class names.
+{
+// 09. CSS 모듈 — 런타임 import
+// 확인: curl http://localhost:3009/
+
+  const { tmpdir } = await import("node:os");
+  const dir = `${tmpdir()}/allblue-css-module`;
+  await Bun.write(`${dir}/badge.module.css`, ".badge { color: steelblue; }\n");
+  const badge = Bun.pathToFileURL(`${dir}/badge.module.css`).href;
+  const { default: classes }: { default: { badge: string } } = await import(badge);
+  const { default: css }: { default: string } = await import(`${badge}?inline`);
+  const server = Bun.serve({
+    port: 3009,
+    fetch() {
+      return Response.json({ className: classes.badge, css });
+    },
+  });
+
+console.log(`09 css_module → ${server.url}`);
+}
+
+// ========== [10] 10_cookies.ts ==========
 // Level: Beginner. Cookies with req.cookies.
 // req.cookies is a Bun.CookieMap parsed from the Cookie header. set() and
 // delete() are remembered and written as Set-Cookie headers on the
 // response automatically. httpOnly hides the cookie from page JavaScript;
 // sameSite: "lax" stops it from being sent on most cross-site requests.
 {
-// 09. 쿠키 — req.cookies (BunRequest)
-// 실행: bun --hot 09_cookies.ts
+// 10. 쿠키 — req.cookies (BunRequest)
+// 실행: bun --hot 10_cookies.ts
 // 확인:
-//   curl -i -c /tmp/bun-c.txt -b /tmp/bun-c.txt http://localhost:3009/visit
-//   curl -i -c /tmp/bun-c.txt -b /tmp/bun-c.txt http://localhost:3009/visit
-//   curl -i -c /tmp/bun-c.txt -b /tmp/bun-c.txt http://localhost:3009/logout
+//   curl -i -c /tmp/bun-c.txt -b /tmp/bun-c.txt http://localhost:3010/visit
+//   curl -i -c /tmp/bun-c.txt -b /tmp/bun-c.txt http://localhost:3010/visit
+//   curl -i -c /tmp/bun-c.txt -b /tmp/bun-c.txt http://localhost:3010/logout
 
 const server = Bun.serve({
-  port: 3009,
+  port: 3010,
   routes: {
     "/": () =>
       new Response("GET /visit → 방문 횟수 쿠키 | GET /logout → 쿠키 삭제"),
@@ -542,25 +579,25 @@ const server = Bun.serve({
   },
 });
 
-console.log(`09 cookies → ${server.url}`);
+console.log(`10 cookies → ${server.url}`);
 }
 
-// ========== [10] 10_redirect.ts ==========
+// ========== [11] 11_redirect.ts ==========
 // Level: Beginner. Static responses and redirects.
 // A Response object (not a function) as a route value is prepared ONCE at
 // startup and served from native code with no JS per request. Good for
 // health checks and fixed JSON. Anything inside it is frozen at startup:
 // a timestamp in a static Response.json never changes.
 {
-// 10. 정적 Response · 리다이렉트 · 헬스체크
-// 실행: bun --hot 10_redirect.ts
+// 11. 정적 Response · 리다이렉트 · 헬스체크
+// 실행: bun --hot 11_redirect.ts
 // 확인:
-//   curl -i http://localhost:3010/health
-//   curl -i http://localhost:3010/blog          # 302 Location
-//   curl -i http://localhost:3010/api/config
+//   curl -i http://localhost:3011/health
+//   curl -i http://localhost:3011/blog          # 302 Location
+//   curl -i http://localhost:3011/api/config
 
 const server = Bun.serve({
-  port: 3010,
+  port: 3011,
   routes: {
     // Response 객체를 그대로 두면 제로할당 디스패치 (고정 응답에 적합)
     "/health": new Response("OK"),
@@ -584,29 +621,29 @@ const server = Bun.serve({
   },
 });
 
-console.log(`10 redirect → ${server.url}`);
+console.log(`11 redirect → ${server.url}`);
 }
 
-// ========== [11] 11_error.ts ==========
+// ========== [12] 12_error.ts ==========
 // Level: Beginner. Central error handling.
 // error(err) is called for anything thrown inside routes or fetch and must
 // return a Response. It is the single place to log, hide internals and
 // choose the status code.
 {
-// 11. 에러 처리 — error 핸들러 + development
-// 실행: bun --hot 11_error.ts
+// 12. 에러 처리 — error 핸들러 + development
+// 실행: bun --hot 12_error.ts
 // 확인:
-//   curl -i http://localhost:3011/ok
-//   curl -i http://localhost:3011/boom          # error() 가 잡음
-//   curl -i http://localhost:3011/missing      # 404
+//   curl -i http://localhost:3012/ok
+//   curl -i http://localhost:3012/boom          # error() 가 잡음
+//   curl -i http://localhost:3012/missing      # 404
 
 const server = Bun.serve({
-  port: 3011,
-  // Verified on 1.4.4: development is ALREADY true by default unless
-  // NODE_ENV=production. With error() defined, your handler wins; without
-  // it, Bun returns an HTML page with the message, stack and source code.
+  port: 3012,
+  // Since 1.5.0 development is false by default, so it is switched on here.
+  // With error() defined, your handler wins; without it, development mode
+  // returns an HTML page with the message, stack and source code.
   // Note that this handler also returns err.message to the client: fine
-  // for learning, but in production return a generic message ([70]).
+  // for learning, but in production return a generic message ([91]).
   development: true,
   routes: {
     "/ok": () => Response.json({ ok: true }),
@@ -630,10 +667,10 @@ const server = Bun.serve({
   },
 });
 
-console.log(`11 error → ${server.url}`);
+console.log(`12 error → ${server.url}`);
 }
 
-// ========== [12] 12_data_formats.ts ==========
+// ========== [13] 13_data_formats.ts ==========
 {
 // Level: Beginner. Built-in parsers for common text formats.
 // Bun ships parsers for YAML, TOML, JSON5, JSONC (JSON with comments),
@@ -641,9 +678,9 @@ console.log(`11 error → ${server.url}`);
 // package needed. Every parser THROWS on invalid input, so each call is
 // wrapped in try/catch and turned into a 400 with the parser's message.
 // Try:
-//   curl -X POST 'localhost:3012/convert?from=yaml' --data-binary $'a: 1\nb: [x, y]'
-//   curl -X POST 'localhost:3012/convert?from=toml' --data-binary $'[server]\nport = 8080'
-//   curl -X POST localhost:3012/to/yaml -H 'Content-Type: application/json' -d '{"a":[1,2]}'
+//   curl -X POST 'localhost:3013/convert?from=yaml' --data-binary $'a: 1\nb: [x, y]'
+//   curl -X POST 'localhost:3013/convert?from=toml' --data-binary $'[server]\nport = 8080'
+//   curl -X POST localhost:3013/to/yaml -H 'Content-Type: application/json' -d '{"a":[1,2]}'
 // Notes: XML attributes come back as "@name" keys; TOML and XML have no
 // stringify here, YAML and JSON5 do. YAML.stringify(value, null, 2)
 // gives block style; without the indent argument it gives flow style
@@ -667,7 +704,7 @@ const parsers: Record<string, (text: string) => unknown> = {
 };
 
 const server = Bun.serve({
-  port: 3012,
+  port: 3013,
   routes: {
     "/": () =>
       Response.json({
@@ -701,11 +738,11 @@ const server = Bun.serve({
   fetch: () => Response.json({ error: "Not Found" }, { status: 404 }),
 });
 
-console.log(`12 data_formats → ${server.url}`);
+console.log(`13 data_formats → ${server.url}`);
 }
 
-// ========== [13] 13_hash_ids_passwords.ts ==========
-// ★ IMPORTANT — raw calls of the official bun.com sample "Passwords"; the full log-in flow: [18].
+// ========== [14] 14_hash_ids_passwords.ts ==========
+// ★ IMPORTANT — raw calls of the official bun.com sample "Passwords"; the full log-in flow: [20].
 {
 // Level: Beginner. Hashes, ids and passwords: pick the right tool.
 //   Bun.hash (wyhash), xxHash3   very fast, NOT secure: cache keys,
@@ -722,10 +759,10 @@ console.log(`12 data_formats → ${server.url}`);
 //   Bun.randomUUIDv7()           v7: starts with a timestamp, so ids sort by
 //                                creation time; good database keys.
 // Try:
-//   curl 'localhost:3013/hash?text=hello'
-//   curl localhost:3013/ids
-//   H=$(curl -s -X POST localhost:3013/password/hash -H 'Content-Type: application/json' -d '{"password":"pw"}' | bun -e 'console.log((await Bun.stdin.json()).hash)')
-//   curl -X POST localhost:3013/password/verify -H 'Content-Type: application/json' -d "{\"password\":\"pw\",\"hash\":\"$H\"}"
+//   curl 'localhost:3014/hash?text=hello'
+//   curl localhost:3014/ids
+//   H=$(curl -s -X POST localhost:3014/password/hash -H 'Content-Type: application/json' -d '{"password":"pw"}' | bun -e 'console.log((await Bun.stdin.json()).hash)')
+//   curl -X POST localhost:3014/password/verify -H 'Content-Type: application/json' -d "{\"password\":\"pw\",\"hash\":\"$H\"}"
 
 /**
  * An Error that carries an HTTP status and optional machine-readable
@@ -759,7 +796,7 @@ function errorResponse(err: unknown): Response {
  *       stream is read chunk by chunk and abandoned as soon as it is too big,
  *       so a 1 GB body costs `limit` bytes of memory, not 1 GB),
  *   400 if it is not valid JSON.
- * Compare with `await req.json()` in [05]/[30], which does none of this.
+ * Compare with `await req.json()` in [05]/[37], which does none of this.
  */
 async function readJsonCapped(req: Request, limit = 64 * 1024): Promise<unknown> {
   if (!(req.headers.get("content-type") ?? "").includes("application/json")) {
@@ -790,7 +827,7 @@ const sha256hex = (data: string | Uint8Array) => new Bun.CryptoHasher("sha256").
 const qp = (req: Request, name: string) => new URL(req.url).searchParams.get(name);
 
 const server = Bun.serve({
-  port: 3013,
+  port: 3014,
   routes: {
     "/hash": (req) => {
       const text = qp(req, "text") ?? "";
@@ -847,10 +884,10 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`13 hash_ids_passwords → ${server.url}`);
+console.log(`14 hash_ids_passwords → ${server.url}`);
 }
 
-// ========== [14] 14_file_api.ts ==========
+// ========== [15] 15_file_api.ts ==========
 {
 // Level: Beginner. The Bun file API as a tiny text-file service.
 //   Bun.write(path, data)     write (creates parent folders), returns bytes
@@ -859,13 +896,13 @@ console.log(`13 hash_ids_passwords → ${server.url}`);
 //   await file.exists()       check before reading
 //   await file.delete()       remove
 //   new Bun.Glob("*.txt").scan({ cwd })   list files (async iterator)
-// All files live in ONE folder under 14_file_api/_data/files-api, and the name regex has
+// All files live in ONE folder under 15_file_api/_data/files-api, and the name regex has
 // no "/" so a name can never leave that folder (path traversal).
 // Try:
-//   curl -X PUT localhost:3014/files/hello.txt --data-binary 'hi there'
-//   curl localhost:3014/files
-//   curl localhost:3014/files/hello.txt/info
-//   curl -X DELETE localhost:3014/files/hello.txt
+//   curl -X PUT localhost:3015/files/hello.txt --data-binary 'hi there'
+//   curl localhost:3015/files
+//   curl localhost:3015/files/hello.txt/info
+//   curl -X DELETE localhost:3015/files/hello.txt
 
 const { $ } = await import("bun");
 
@@ -873,7 +910,7 @@ const { $ } = await import("bun");
 // writes under cwd because /$bunfs/root and ~BUN are read-only.
 const compiled = import.meta.dir.startsWith("/$bunfs") || import.meta.dir.includes("~BUN");
 const scriptDirectory = compiled ? process.cwd() : import.meta.dir;
-const BASE_DIR = `${scriptDirectory}/_allblue_example_data/14_file_api`;
+const BASE_DIR = `${scriptDirectory}/_allblue_example_data/15_file_api`;
 
 /**
  * An Error that carries an HTTP status and optional machine-readable
@@ -909,7 +946,7 @@ const pathOf = (name: string) => {
 };
 
 const server = Bun.serve({
-  port: 3014,
+  port: 3015,
   maxRequestBodySize: 64 * 1024, // bigger bodies get 413 before any JS runs
   routes: {
     "/files": async () => {
@@ -960,10 +997,10 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`14 file_api → ${server.url}`);
+console.log(`15 file_api → ${server.url}`);
 }
 
-// ========== [15] 15_markdown_escape.ts ==========
+// ========== [16] 16_markdown_escape.ts ==========
 {
 // Level: Beginner. Rendering user-written Markdown WITHOUT XSS.
 // Verified on 1.4.4: Bun.markdown.html(md) passes raw HTML through, so
@@ -971,14 +1008,14 @@ console.log(`14 file_api → ${server.url}`);
 // Three options turn raw HTML into visible text:
 //   tagFilter: true, noHtmlBlocks: true, noHtmlSpans: true
 // but links like [x](javascript:alert(1)) survive in every mode, so a
-// second pass with HTMLRewriter ([44]) removes hrefs that are not
+// second pass with HTMLRewriter ([53]) removes hrefs that are not
 // http(s), mailto, relative or #anchors. A Content-Security-Policy
 // header is the third layer: even if something slips through, the
 // browser refuses to run inline scripts.
 // Bun.escapeHTML(text) escapes & < > " ' for putting plain text into HTML.
 // Try:
-//   curl -X POST localhost:3015/render/compare --data-binary $'# Hi <script>alert(1)</script>\n[x](javascript:alert(1))'
-//   curl 'localhost:3015/escape?text=<b>"hi"</b>'
+//   curl -X POST localhost:3016/render/compare --data-binary $'# Hi <script>alert(1)</script>\n[x](javascript:alert(1))'
+//   curl 'localhost:3016/escape?text=<b>"hi"</b>'
 
 /** Read a query parameter. */
 const qp = (req: Request, name: string) => new URL(req.url).searchParams.get(name);
@@ -1007,7 +1044,7 @@ async function renderSafe(md: string): Promise<string> {
 }
 
 const server = Bun.serve({
-  port: 3015,
+  port: 3016,
   maxRequestBodySize: 100 * 1024,
   routes: {
     "/": () => new Response("POST /render (markdown -> HTML page) | POST /render/compare | GET /escape?text=\n"),
@@ -1034,10 +1071,10 @@ const server = Bun.serve({
   fetch: () => Response.json({ error: "Not Found" }, { status: 404 }),
 });
 
-console.log(`15 markdown_escape → ${server.url}`);
+console.log(`16 markdown_escape → ${server.url}`);
 }
 
-// ========== [16] 16_compression.ts ==========
+// ========== [17] 17_compression.ts ==========
 {
 // Level: Beginner. Compressing responses (content negotiation).
 // The client says what it can decode in Accept-Encoding ("gzip, br,
@@ -1049,9 +1086,9 @@ console.log(`15 markdown_escape → ${server.url}`);
 // Verified on 1.4.4: Bun's fetch sends Accept-Encoding and decodes
 // gzip and zstd transparently, so `await res.text()` is plain text.
 // Try:
-//   curl -s -H 'Accept-Encoding: gzip' localhost:3016/data -o /dev/null -w '%{size_download} bytes\n'
-//   curl -s localhost:3016/data -o /dev/null -w '%{size_download} bytes\n'
-//   curl localhost:3016/sizes
+//   curl -s -H 'Accept-Encoding: gzip' localhost:3017/data -o /dev/null -w '%{size_download} bytes\n'
+//   curl -s localhost:3017/data -o /dev/null -w '%{size_download} bytes\n'
+//   curl localhost:3017/sizes
 
 const json = JSON.stringify({
   items: Array.from({ length: 500 }, (_, i) => ({ id: i, name: `item-${i}`, tags: ["alpha", "beta", "gamma"] })),
@@ -1075,7 +1112,7 @@ function accepted(header: string | null): Set<string> {
 }
 
 const server = Bun.serve({
-  port: 3016,
+  port: 3017,
   routes: {
     "/data": (req) => {
       const ok = accepted(req.headers.get("accept-encoding"));
@@ -1091,10 +1128,10 @@ const server = Bun.serve({
   fetch: () => Response.json({ error: "Not Found" }, { status: 404 }),
 });
 
-console.log(`16 compression → ${server.url}`);
+console.log(`17 compression → ${server.url}`);
 }
 
-// ========== [17] 17_http_server.ts ==========
+// ========== [18] 18_http_server.ts ==========
 // ★ IMPORTANT — official bun.com showcase sample "HTTP server".
 {
 
@@ -1111,7 +1148,7 @@ const { existsSync } = await import("node:fs");
 // it does not replace the system one):
 //   BUN_SQLITE_LIB=/path/libsqlite3.dylib   use this library
 //   BUN_SQLITE_LIB=system                   keep the macOS system SQLite
-// [20] and [32] show which SQLite ended up in use.
+// [25] and [39] show which SQLite ended up in use.
 const SQLITE_LIB = (() => {
   const wanted = Bun.env.BUN_SQLITE_LIB;
   if (wanted === "system") return null;
@@ -1160,7 +1197,7 @@ function errorResponse(err: unknown): Response {
  *       stream is read chunk by chunk and abandoned as soon as it is too big,
  *       so a 1 GB body costs `limit` bytes of memory, not 1 GB),
  *   400 if it is not valid JSON.
- * Compare with `await req.json()` in [05]/[30], which does none of this.
+ * Compare with `await req.json()` in [05]/[37], which does none of this.
  */
 async function readJsonCapped(req: Request, limit = 64 * 1024): Promise<unknown> {
   if (!(req.headers.get("content-type") ?? "").includes("application/json")) {
@@ -1199,7 +1236,7 @@ async function readJsonCapped(req: Request, limit = 64 * 1024): Promise<unknown>
 // How the pieces work
 //   routes        Matched natively (in Zig/C++) before any JavaScript runs.
 //                 Order does not matter; exact paths beat ":params", and
-//                 params beat "/*" (see [61]).
+//                 params beat "/*" (see [80]).
 //   static route  "/" holds a Response OBJECT, not a function. Bun builds it
 //                 once and answers every request from memory without
 //                 calling into JavaScript at all: the fastest route type.
@@ -1213,13 +1250,13 @@ async function readJsonCapped(req: Request, limit = 64 * 1024): Promise<unknown>
 //                 The official sample uses the default `sql`, which
 //                 connects to $DATABASE_URL. Here a private SQLite
 //                 database in memory is used, so the example runs
-//                 anywhere; [50] shows the same API against Postgres.
+//                 anywhere; [65] shows the same API against Postgres.
 // Try:
-//   curl localhost:3017/
-//   curl localhost:3017/api/users/1
-//   curl localhost:3017/api/users/abc            # 400
-//   curl localhost:3017/api/users/999            # 404
-//   curl -i localhost:3017/api/users -H 'Content-Type: application/json' -d '{"name":"Dan","email":"dan@example.com"}'
+//   curl localhost:3018/
+//   curl localhost:3018/api/users/1
+//   curl localhost:3018/api/users/abc            # 400
+//   curl localhost:3018/api/users/999            # 404
+//   curl -i localhost:3018/api/users -H 'Content-Type: application/json' -d '{"name":"Dan","email":"dan@example.com"}'
 
 const sql = new SQL(":memory:"); // adapter chosen from the URL: SQLite here
 await sql`CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE)`;
@@ -1232,7 +1269,7 @@ await sql`INSERT INTO users ${sql([
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}$/;
 
 const server = Bun.serve({
-  port: 3017,
+  port: 3018,
   routes: {
     "/": new Response("Welcome to Bun!"),
     "/favicon.ico": new Response(null, { status: 204 }), // browsers ask for it; answer cheaply
@@ -1266,20 +1303,54 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`17 http_server ★ → ${server.url}`);
+console.log(`18 http_server ★ → ${server.url}`);
 // 서버를 먼저 멈추고 DB를 닫아야 처리 중인 요청이 안 깨진다
 // To stop only this example from code, use this sequence:
 //   await server.stop();
 //   await sql.close();
 }
 
-// ========== [18] 18_passwords.ts ==========
+// ========== [19] 19_serve.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Beginner.
+// Two behaviour changes in Bun.serve:
+//  1. `development` is now false unless you ask for it: run with --hot or
+//     --watch, or pass `development: true`. NODE_ENV=development alone no
+//     longer turns it on, and reusePort is no longer implied by either.
+//  2. A streaming response sends its headers at once, without waiting for the
+//     first body chunk. `curl -iN /stream` shows the headers, then "ready".
+{
+// 19. 기본 모드는 production · 스트리밍 헤더 선전송
+// 확인: curl http://localhost:3019/
+//   curl -iN http://localhost:3019/stream
+
+  const server = Bun.serve({
+    port: 3019,
+    routes: {
+      "/": (_request, listener) => Response.json({ development: listener.development }),
+      "/stream": () =>
+        new Response(
+          new ReadableStream<Uint8Array>({
+            async pull(controller) {
+              await Bun.sleep(500);
+              controller.enqueue(new TextEncoder().encode("ready\n"));
+              controller.close();
+            },
+          }),
+          { headers: { "content-type": "text/plain; charset=utf-8" } },
+        ),
+    },
+  });
+
+console.log(`19 serve → ${server.url}`);
+}
+
+// ========== [20] 20_passwords.ts ==========
 // ★ IMPORTANT — official bun.com showcase sample "Passwords".
 {
 // Level: Beginner. Sign-up and log-in with Bun.password, done right.
 //
 // The official sample: Bun.password.hash(pw) (argon2id), .verify(pw, hash),
-// and .hash(pw, { algorithm: "bcrypt", cost: 12 }). [13] shows the raw
+// and .hash(pw, { algorithm: "bcrypt", cost: 12 }). [14] shows the raw
 // calls; this example is the FLOW a login system needs around them:
 //   1. never store the password, only the hash string. It contains the
 //      algorithm, the parameters and a random salt:
@@ -1301,9 +1372,9 @@ console.log(`17 http_server ★ → ${server.url}`);
 // only after byte 72 verify against the same bcrypt hash. argon2id has no
 // such limit, which is one more reason it is the default.
 // Try:
-//   curl localhost:3018/signup -H 'Content-Type: application/json' -d '{"user":"ada","password":"correct horse"}'
-//   curl localhost:3018/login  -H 'Content-Type: application/json' -d '{"user":"ada","password":"correct horse"}'
-//   curl localhost:3018/login  -H 'Content-Type: application/json' -d '{"user":"legacy","password":"old-password"}'
+//   curl localhost:3020/signup -H 'Content-Type: application/json' -d '{"user":"ada","password":"correct horse"}'
+//   curl localhost:3020/login  -H 'Content-Type: application/json' -d '{"user":"ada","password":"correct horse"}'
+//   curl localhost:3020/login  -H 'Content-Type: application/json' -d '{"user":"legacy","password":"old-password"}'
 
 /**
  * An Error that carries an HTTP status and optional machine-readable
@@ -1337,7 +1408,7 @@ function errorResponse(err: unknown): Response {
  *       stream is read chunk by chunk and abandoned as soon as it is too big,
  *       so a 1 GB body costs `limit` bytes of memory, not 1 GB),
  *   400 if it is not valid JSON.
- * Compare with `await req.json()` in [05]/[30], which does none of this.
+ * Compare with `await req.json()` in [05]/[37], which does none of this.
  */
 async function readJsonCapped(req: Request, limit = 64 * 1024): Promise<unknown> {
   if (!(req.headers.get("content-type") ?? "").includes("application/json")) {
@@ -1381,7 +1452,7 @@ async function readCredentials(req: Request) {
 const algorithmOf = (hash: string) => (hash.startsWith("$argon2id$") ? "argon2id" : hash.startsWith("$2") ? "bcrypt" : "other");
 
 const server = Bun.serve({
-  port: 3018,
+  port: 3020,
   routes: {
     "/signup": {
       POST: async (req) => {
@@ -1410,10 +1481,10 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`18 passwords ★ → ${server.url}`);
+console.log(`20 passwords ★ → ${server.url}`);
 }
 
-// ========== [19] 19_stdlib_utils.ts ==========
+// ========== [21] 21_stdlib_utils.ts ==========
 {
 // Level: Beginner. The small built-ins you reach for every day.
 // bun.com lists "Bun.escapeHTML() and 40+ utilities". The useful ones,
@@ -1436,31 +1507,31 @@ console.log(`18 passwords ★ → ${server.url}`);
 //   Bun.sleep(ms)            a promise-based setTimeout.
 //   Bun.color(input, fmt)    parse/convert CSS colours ("red" -> "#ff0000").
 //   Bun.Glob#match(path)     test a path against a glob WITHOUT touching
-//                            the disk ([14]/[75] use .scan() to list files).
+//                            the disk ([15]/[97] use .scan() to list files).
 //   Bun.fileURLToPath(url)   file:///a%20b -> "/a b" (and pathToFileURL).
 //   structuredClone(v)       deep copy with the same algorithm postMessage
-//                            uses for Workers ([76]) and IPC ([79]): Map, Set,
+//                            uses for Workers ([98]) and IPC ([102]): Map, Set,
 //                            Date, typed arrays survive; functions throw.
-//   Bun.version / Bun.revision   the running Bun (1.4.5 + git commit); [20] shows more.
+//   Bun.version / Bun.revision   the running Bun (1.4.5 + git commit); [25] shows more.
 //   Bun.env                  the same object as process.env. Bun loads .env,
 //                            .env.local and .env.<NODE_ENV> automatically
 //                            before your code runs: no dotenv package.
 //   import.meta              .dir/.file/.path of THIS file, .main is true
 //                            only in the entry file (Bun.main is its path).
-// Bun.YAML / TOML IMPORTS: besides parsing strings ([12]), Bun can import
+// Bun.YAML / TOML IMPORTS: besides parsing strings ([13]), Bun can import
 // a .yaml/.toml/.json5/.jsonc file like a module (GET /config). The file
 // is parsed once at import time and cached like any module, and a static
 // import is even type-checked/bundled by `bun build`.
 // Try:
-//   curl localhost:3019/utils
-//   curl 'localhost:3019/escape?name=<script>alert(1)</script>'
-//   curl localhost:3019/config
+//   curl localhost:3021/utils
+//   curl 'localhost:3021/escape?name=<script>alert(1)</script>'
+//   curl localhost:3021/config
 
 // Give this example a separate directory for its files. A compiled binary
 // writes under cwd because /$bunfs/root and ~BUN are read-only.
 const compiled = import.meta.dir.startsWith("/$bunfs") || import.meta.dir.includes("~BUN");
 const scriptDirectory = compiled ? process.cwd() : import.meta.dir;
-const BASE_DIR = `${scriptDirectory}/_allblue_example_data/19_stdlib_utils`;
+const BASE_DIR = `${scriptDirectory}/_allblue_example_data/21_stdlib_utils`;
 
 // Create missing fixture files without replacing an edited copy. Bun.write()
 // creates the missing parent directories, and Bun.file().exists() does a stat.
@@ -1501,7 +1572,7 @@ await writeIfMissing(`${CONFIG_DIR}/app.toml`, `# loaded with import()\n[server]
 await writeIfMissing(`${CONFIG_DIR}/features.yaml`, `# loaded with import()\nbeta: true\nlimits:\n  upload_mb: 4\n`);
 
 const server = Bun.serve({
-  port: 3019,
+  port: 3021,
   routes: {
     "/utils": async () => {
       const t0 = Bun.nanoseconds();
@@ -1533,7 +1604,8 @@ const server = Bun.serve({
         sleptMs: Math.round((Bun.nanoseconds() - t0) / 1e6),
         color: { red: Bun.color("red", "hex"), rgba: Bun.color("#ff000080", "rgba"), number: Bun.color("white", "number") },
         glob: { tsx: glob.match("src/ui/app.tsx"), md: glob.match("src/readme.md") },
-        fileURLToPath: Bun.fileURLToPath(new URL("file:///tmp/a%20b.txt")),
+        // Windows needs a drive letter in a file: URL.
+        fileURLToPath: Bun.fileURLToPath(new URL(process.platform === "win32" ? "file:///C:/tmp/a%20b.txt" : "file:///tmp/a%20b.txt")),
         structuredClone: {
           dateKept: copy.when instanceof Date,
           setKept: copy.tags instanceof Set,
@@ -1563,10 +1635,87 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`19 stdlib_utils → ${server.url}utils`);
+console.log(`21 stdlib_utils → ${server.url}utils`);
 }
 
-// ========== [20] 20_runtime_versions.ts ==========
+// ========== [22] 22_util_diff.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Beginner.
+// util.diff(a, b) is the Node-compatible comparison of two strings or two
+// arrays. It returns [operation, value] pairs: 0 unchanged, 1 inserted,
+// -1 deleted. For line or word diffs and patches use Bun.diff (next one).
+{
+// 22. node:util diff — 두 목록 비교
+// 확인: curl http://localhost:3022/
+
+  const { diff } = await import("node:util");
+  const server = Bun.serve({
+    port: 3022,
+    fetch() {
+      const before = ["draft", "review"];
+      const after = ["draft", "published"];
+      return Response.json({ before, after, changes: diff(before, after) });
+    },
+  });
+
+console.log(`22 util_diff → ${server.url}`);
+}
+
+// ========== [23] 23_bun_diff.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Beginner.
+// Bun.diff is built in: lines(), words(), chars() and arrays() return change
+// objects { value, added, removed, count }, and createPatch()/applyPatch()
+// work with unified diffs (see the ZIP example). The same engine powers the
+// failure messages of `bun test`.
+//   ?a=...&b=...  compares your own two strings word by word
+{
+// 23. Bun.diff — 줄 · 단어 비교
+// 확인: curl http://localhost:3023/
+//   curl 'http://localhost:3023/?a=red+fox&b=red+dog'
+
+  const server = Bun.serve({
+    port: 3023,
+    fetch(req) {
+      const q = new URL(req.url).searchParams;
+      const a = (q.get("a") ?? "Bun is fast").slice(0, 2000);
+      const b = (q.get("b") ?? "Bun is very fast").slice(0, 2000);
+      return Response.json({
+        words: Bun.diff.words(a, b),
+        lines: Bun.diff.lines("one\ntwo\n", "one\nthree\n"),
+      });
+    },
+  });
+
+console.log(`23 bun_diff → ${server.url}`);
+}
+
+// ========== [24] 24_promise_keys.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Beginner.
+// Promise.all gives results by position. allKeyed and allSettledKeyed take an
+// object and give back an object with the same keys, so adding one more task
+// cannot silently shift the others.
+{
+// 24. Promise.allKeyed — 이름으로 결과 받기
+// 확인: curl http://localhost:3024/
+
+  const server = Bun.serve({
+    port: 3024,
+    async fetch() {
+      const summary = await Promise.allKeyed({
+        readings: Promise.resolve(2),
+        unit: Promise.resolve("Wh"),
+      });
+      const states = await Promise.allSettledKeyed({
+        local: Promise.resolve(42),
+        backup: Promise.reject(new Error("backup unavailable")),
+      });
+      return Response.json({ summary, local: states.local.status, backup: states.backup.status });
+    },
+  });
+
+console.log(`24 promise_keys → ${server.url}`);
+}
+
+// ========== [25] 25_runtime_versions.ts ==========
 // NEW in Bun 1.4.5 edition.
 {
 
@@ -1582,7 +1731,7 @@ const { existsSync } = await import("node:fs");
 // it does not replace the system one):
 //   BUN_SQLITE_LIB=/path/libsqlite3.dylib   use this library
 //   BUN_SQLITE_LIB=system                   keep the macOS system SQLite
-// [20] and [32] show which SQLite ended up in use.
+// [25] and [39] show which SQLite ended up in use.
 const SQLITE_LIB = (() => {
   const wanted = Bun.env.BUN_SQLITE_LIB;
   if (wanted === "system") return null;
@@ -1648,18 +1797,18 @@ const qp = (req: Request, name: string) => new URL(req.url).searchParams.get(nam
 // uses the system's libsqlite3, whose version comes with macOS, unless
 // The local SQLite setup can select Homebrew's 3.54.1 with
 // Database.setCustomSQLite(). /versions shows which one is in use.
-// The 1.4.5 changes are shown live in: [32] SQLite 3.54 rules,
-// [56] RSA signatures with SHA-3 (node:crypto), [63] TLS certificate errors.
+// The 1.4.5 changes are shown live in: [39] SQLite 3.54 rules,
+// [75] RSA signatures with SHA-3 (node:crypto), [82] TLS certificate errors.
 // Try:
-//   curl localhost:3020/versions
-//   curl 'localhost:3020/require?min=1.4.5'
-//   curl 'localhost:3020/require?min=2.0.0'
-//   curl localhost:3020/changes
+//   curl localhost:3025/versions
+//   curl 'localhost:3025/require?min=1.5.0'
+//   curl 'localhost:3025/require?min=2.0.0'
+//   curl localhost:3025/changes
 
-const MIN_BUN = "1.4.5";
+const MIN_BUN = "1.5.0";
 // A start-up gate: warn (or exit) when the runtime is too old.
 if (!Bun.semver.satisfies(Bun.version, `>=${MIN_BUN}`)) {
-  console.warn(`[20] Bun ${Bun.version} is older than ${MIN_BUN}: [56] and [63] show 1.4.5 behaviour`);
+  console.warn(`[25] Bun ${Bun.version} is older than ${MIN_BUN}: the 1.5.0 examples need it`);
 }
 
 // Ask SQLite itself: this is the version bun:sqlite actually links.
@@ -1673,7 +1822,7 @@ const short = (v: string | undefined) => (v && /^[0-9a-f]{40}$/.test(v) ? v.slic
 const LIBRARIES = ["boringssl", "llhttp", "sqlite", "zstd", "ares", "uwebsockets", "webkit", "zlib"] as const;
 
 const server = Bun.serve({
-  port: 3020,
+  port: 3025,
   routes: {
     "/versions": () =>
       Response.json({
@@ -1702,8 +1851,11 @@ const server = Bun.serve({
     },
     "/changes": () =>
       Response.json({
-        release: "1.4.5",
-        kind: "security release: no new APIs",
+        release: "1.5.0",
+        kind: "feature release",
+        added: ["bun compile (AOT)", "bun lint", "Vitest compatibility", "Bun.diff", "ZIP in Bun.Archive"],
+        nowDifferent: ["Bun.serve and bun build default to production", "async assertions must be awaited", "an unsettled top-level await exits with code 13"],
+        previousSecurityRelease: "1.4.5",
         fixedAreas: ["HTTP/3", "HTTP/1.1", "TLS", "DNS", "Zstandard"],
         updated: {
           lsquic: "4.9.4 -> 4.11.2",
@@ -1713,9 +1865,9 @@ const server = Bun.serve({
           boringssl: "August 2026 -> November 2026",
         },
         behaviourChanges: {
-          "[32]": "SQLite 3.54: ALTER TABLE refuses columns named rowid/oid/_rowid_; the authorizer sees functions in DEFAULT expressions",
-          "[56]": "node:crypto: RSA sign/verify with SHA-3, SHA-512/224, SHA-512/256 and RIPEMD-160 no longer throws",
-          "[63]": "TLS: an expired cert from an unknown issuer reports CERT_HAS_EXPIRED; custom roots (ca) are validated more strictly",
+          "[39]": "SQLite 3.54: ALTER TABLE refuses columns named rowid/oid/_rowid_; the authorizer sees functions in DEFAULT expressions",
+          "[75]": "node:crypto: RSA sign/verify with SHA-3, SHA-512/224, SHA-512/256 and RIPEMD-160 no longer throws",
+          "[82]": "TLS: an expired cert from an unknown issuer reports CERT_HAS_EXPIRED; custom roots (ca) are validated more strictly",
         },
       }),
   },
@@ -1723,32 +1875,32 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`20 runtime_versions → ${server.url}versions  (Bun ${Bun.version}, SQLite ${sqliteInUse})`);
+console.log(`25 runtime_versions → ${server.url}versions  (Bun ${Bun.version}, SQLite ${sqliteInUse})`);
 }
 
 // ============================================================================
-// INTERMEDIATE [21]-[56]
+// INTERMEDIATE [26]-[75]
 // ============================================================================
 
-// ========== [21] 21_websocket.ts ==========
-// ★ IMPORTANT — first step towards the official bun.com sample "WebSockets"; full version: [49].
+// ========== [26] 26_websocket.ts ==========
+// ★ IMPORTANT — first step towards the official bun.com sample "WebSockets"; full version: [64].
 // Level: Intermediate. WebSocket echo.
 // A WebSocket starts as a normal HTTP request with "Upgrade: websocket".
 // server.upgrade(req) hands the socket to the WebSocket engine and writes
 // the 101 Switching Protocols reply itself. After that, both sides can send
 // messages at any time. Handlers live in `websocket: { open, message,
 // close }`, one set for all sockets; per-socket state goes in ws.data
-// (see [29]).
+// (see [36]).
 {
-// 21. WebSocket — 에코 서버
-// 실행: bun --hot 21_websocket.ts
+// 26. WebSocket — 에코 서버
+// 실행: bun --hot 26_websocket.ts
 // 확인 (브라우저 콘솔 또는 아래 스크립트):
-//   const ws = new WebSocket("ws://localhost:3021/ws");
+//   const ws = new WebSocket("ws://localhost:3026/ws");
 //   ws.onmessage = (e) => console.log(e.data);
 //   ws.onopen = () => ws.send("안녕");
 //
 // 또는: bun -e '
-//   const ws = new WebSocket("ws://localhost:3021/ws");
+//   const ws = new WebSocket("ws://localhost:3026/ws");
 //   ws.addEventListener("message", (e) => { console.log(e.data); ws.close(); });
 //   ws.addEventListener("open", () => ws.send("ping"));
 // '
@@ -1783,7 +1935,7 @@ const html = `<!DOCTYPE html>
   </html>`;
 
 const server = Bun.serve({
-  port: 3021,
+  port: 3026,
   routes: {
     "/": () =>
       new Response(html, {
@@ -1816,10 +1968,10 @@ const server = Bun.serve({
   },
 });
 
-console.log(`21 websocket → ${server.url}`);
+console.log(`26 websocket → ${server.url}`);
 }
 
-// ========== [22] 22_cors.ts ==========
+// ========== [27] 27_cors.ts ==========
 // Level: Intermediate. CORS.
 // Browsers block JS on origin A from reading responses from origin B unless
 // B says so with Access-Control-Allow-* headers. For non-simple requests
@@ -1828,13 +1980,13 @@ console.log(`21 websocket → ${server.url}`);
 // headers lets the real request through. CORS is enforced by browsers
 // only: curl and servers ignore it, so it is NOT an access control.
 {
-// 22. CORS — 프리플라이트(OPTIONS) 포함
-// 실행: bun --hot 22_cors.ts
+// 27. CORS — 프리플라이트(OPTIONS) 포함
+// 실행: bun --hot 27_cors.ts
 // 확인:
-//   curl -i -X OPTIONS http://localhost:3022/api/hello \
+//   curl -i -X OPTIONS http://localhost:3027/api/hello \
 //     -H 'Origin: http://localhost:5173' \
 //     -H 'Access-Control-Request-Method: GET'
-//   curl -i http://localhost:3022/api/hello -H 'Origin: http://localhost:5173'
+//   curl -i http://localhost:3027/api/hello -H 'Origin: http://localhost:5173'
 
 const CORS = {
   // "*" cannot be combined with credentials (cookies): browsers refuse it.
@@ -1847,7 +1999,7 @@ const CORS = {
 };
 
 const server = Bun.serve({
-  port: 3022,
+  port: 3027,
   async fetch(req) {
     // 프리플라이트: 브라우저가 본 요청 전에 '보내도 돼?' 하고 먼저 묻는 요청
     if (req.method === "OPTIONS") {
@@ -1863,31 +2015,31 @@ const server = Bun.serve({
   },
 });
 
-console.log(`22 cors → ${server.url}`);
+console.log(`27 cors → ${server.url}`);
 }
 
-// ========== [23] 23_upload.ts ==========
+// ========== [28] 28_upload.ts ==========
 // Level: Intermediate. Multipart upload.
 // req.formData() parses multipart/form-data; parts with a filename become
 // File objects (a Blob plus name/type). Bun.write(path, file) streams the
 // File to disk.
-// Missing on purpose to keep it short (see [75] for a hardened version):
+// Missing on purpose to keep it short (see [97] for a hardened version):
 // no allow-list of types, no per-file size limit (the only limit is the
 // default maxRequestBodySize of 128 MB), no check that a ".png" is really
 // a PNG, and file.type is whatever the client claimed.
 {
-// 23. 파일 업로드 — multipart formData + File + Bun.write
-// 실행: bun --hot 23_upload.ts
+// 28. 파일 업로드 — multipart formData + File + Bun.write
+// 실행: bun --hot 28_upload.ts
 // 확인:
 //   echo 'hello upload' > /tmp/demo.txt
-//   curl -F 'file=@/tmp/demo.txt' http://localhost:3023/upload
-//   ls ./_allblue_example_data/23_upload/_uploads
+//   curl -F 'file=@/tmp/demo.txt' http://localhost:3028/upload
+//   ls ./_allblue_example_data/28_upload/_uploads
 
 // Give this example a separate directory for its files. A compiled binary
 // writes under cwd because /$bunfs/root and ~BUN are read-only.
 const compiled = import.meta.dir.startsWith("/$bunfs") || import.meta.dir.includes("~BUN");
 const scriptDirectory = compiled ? process.cwd() : import.meta.dir;
-const BASE_DIR = `${scriptDirectory}/_allblue_example_data/23_upload`;
+const BASE_DIR = `${scriptDirectory}/_allblue_example_data/28_upload`;
 
 const UPLOAD_DIR = `${BASE_DIR}/_uploads`;
 
@@ -1896,11 +2048,11 @@ const UPLOAD_DIR = `${BASE_DIR}/_uploads`;
 await Bun.write(`${UPLOAD_DIR}/.keep`, "");
 
 const server = Bun.serve({
-  port: 3023,
+  port: 3028,
   routes: {
     "/": () =>
       new Response(
-        "POST /upload (multipart, field name: file)\n예: curl -F 'file=@./readme.md' http://localhost:3023/upload\n",
+        "POST /upload (multipart, field name: file)\n예: curl -F 'file=@./readme.md' http://localhost:3028/upload\n",
       ),
     "/upload": {
       POST: async (req) => {
@@ -1936,20 +2088,73 @@ const server = Bun.serve({
   },
 });
 
-console.log(`23 upload → ${server.url}`);
+console.log(`28 upload → ${server.url}`);
 }
 
-// ========== [24] 24_sse.ts ==========
+// ========== [29] 29_zip_patch.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Intermediate.
+// Bun.Archive now writes and reads ZIP ({ format: "zip" }; the input format
+// is detected when reading). Bun.diff.createPatch makes a unified diff, and
+// applyPatch replays it on the old text.
+{
+// 29. Bun.Archive ZIP + Bun.diff 패치
+// 확인: curl http://localhost:3029/
+
+  const server = Bun.serve({
+    port: 3029,
+    async fetch() {
+      const before = "theme=light\nlocale=ko\n";
+      const after = "theme=dark\nlocale=ko\n";
+      const patch = Bun.diff.createPatch(before, after, { oldFileName: "settings.ini" });
+      const zip = new Bun.Archive({ "settings.ini": after, "settings.patch": patch }, { format: "zip" });
+      const files = await new Bun.Archive(await zip.bytes()).files();
+      const savedPatch = files.get("settings.patch");
+      if (!savedPatch) throw new Error("ZIP entry settings.patch is missing");
+      return Response.json({
+        files: [...files.keys()].sort(),
+        restored: Bun.diff.applyPatch(before, await savedPatch.text()),
+      });
+    },
+  });
+
+console.log(`29 zip_patch → ${server.url}`);
+}
+
+// ========== [30] 30_node_zip.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Intermediate.
+// The Node 26 ZIP classes: ZipEntry.create() makes an entry,
+// createZipArchive() streams an archive, ZipBuffer reads one from memory.
+{
+// 30. node:zlib ZIP API
+// 확인: curl http://localhost:3030/
+
+  const { ZipBuffer, ZipEntry, createZipArchive } = await import("node:zlib");
+  const { buffer } = await import("node:stream/consumers");
+  const server = Bun.serve({
+    port: 3030,
+    async fetch() {
+      const entry = await ZipEntry.create("report.txt", Buffer.from("ready\n"));
+      const stream = createZipArchive([entry], { comment: "allblue" });
+      const zip = new ZipBuffer(await buffer(stream));
+      const report = await zip.get("report.txt").content();
+      return Response.json({ files: [...zip.keys()], comment: zip.comment, report: report.toString("utf8") });
+    },
+  });
+
+console.log(`30 node_zip → ${server.url}`);
+}
+
+// ========== [31] 31_sse.ts ==========
 // Level: Intermediate. Server-Sent Events (SSE).
 // One GET whose response never ends; the server writes blocks of
 // "data: ...\n\n". Browsers read it with EventSource. SSE is one-way
-// (server -> client) and plain HTTP; WebSocket ([21]) is two-way.
+// (server -> client) and plain HTTP; WebSocket ([26]) is two-way.
 {
-// 24. SSE (Server-Sent Events) — 실시간 이벤트 스트림
-// 실행: bun --hot 24_sse.ts
+// 31. SSE (Server-Sent Events) — 실시간 이벤트 스트림
+// 실행: bun --hot 31_sse.ts
 // 확인:
-//   curl -N http://localhost:3024/events
-//   브라우저: http://localhost:3024/
+//   curl -N http://localhost:3031/events
+//   브라우저: http://localhost:3031/
 
 const html = `<!DOCTYPE html>
   <html lang="ko">
@@ -1976,7 +2181,7 @@ const html = `<!DOCTYPE html>
   </html>`;
 
 const server = Bun.serve({
-  port: 3024,
+  port: 3031,
   routes: {
     "/": () =>
       new Response(html, {
@@ -2031,20 +2236,20 @@ const server = Bun.serve({
   },
 });
 
-console.log(`24 sse → ${server.url}`);
+console.log(`31 sse → ${server.url}`);
 }
 
-// ========== [25] 25_auth.ts ==========
+// ========== [32] 32_auth.ts ==========
 // Level: Intermediate. Bearer token guard.
 // The pattern "return a Response to stop, or null to continue" composes
 // well with `??`: requireBearer(...) ?? realHandler().
 {
-// 25. Bearer 토큰 인증 가드
-// 실행: bun --hot 25_auth.ts
+// 32. Bearer 토큰 인증 가드
+// 실행: bun --hot 32_auth.ts
 // 확인:
-//   curl -i http://localhost:3025/public
-//   curl -i http://localhost:3025/admin
-//   curl -i http://localhost:3025/admin -H 'Authorization: Bearer s3cret'
+//   curl -i http://localhost:3032/public
+//   curl -i http://localhost:3032/admin
+//   curl -i http://localhost:3032/admin -H 'Authorization: Bearer s3cret'
 
 const TOKEN = "s3cret";
 
@@ -2070,7 +2275,7 @@ function requireBearer(req: Request, token: string): Response | null {
 }
 
 const server = Bun.serve({
-  port: 3025,
+  port: 3032,
   routes: {
     "/": () =>
       new Response(
@@ -2086,17 +2291,17 @@ const server = Bun.serve({
   },
 });
 
-console.log(`25 auth → ${server.url}`);
+console.log(`32 auth → ${server.url}`);
 }
 
-// ========== [26] 26_middleware.ts ==========
+// ========== [33] 33_middleware.ts ==========
 // Level: Intermediate. Middleware without a framework.
 // A middleware is (req, next) => Promise<Response>: it can act before
 // next(), after next(), or not call next() at all (e.g. auth failure).
 {
-// 26. 미들웨어 합성 — 로깅 · 타이밍 · 헤더 (프레임워크 없이)
-// 실행: bun --hot 26_middleware.ts
-// 확인: curl -i http://localhost:3026/api/hello
+// 33. 미들웨어 합성 — 로깅 · 타이밍 · 헤더 (프레임워크 없이)
+// 실행: bun --hot 33_middleware.ts
+// 확인: curl -i http://localhost:3033/api/hello
 
 type Mw = (
   req: Request,
@@ -2143,28 +2348,28 @@ const handler = async (req: Request) => {
 };
 
 const server = Bun.serve({
-  port: 3026,
+  port: 3033,
   fetch: compose([withLog, withRequestId], handler),
 });
 
-console.log(`26 middleware → ${server.url}`);
+console.log(`33 middleware → ${server.url}`);
 }
 
-// ========== [27] 27_static_dir.ts ==========
+// ========== [34] 34_static_dir.ts ==========
 // Level: Intermediate. Serving a directory by hand.
 {
-// 27. 정적 디렉터리 서버 — 경로 이탈(..) 방지
-// 실행: bun --hot 27_static_dir.ts
+// 34. 정적 디렉터리 서버 — 경로 이탈(..) 방지
+// 실행: bun --hot 34_static_dir.ts
 // 확인:
-//   curl http://localhost:3027/
-//   curl http://localhost:3027/about.html
-//   curl http://localhost:3027/%2e%2e/secret.txt     # 400 (.. 인코딩)
+//   curl http://localhost:3034/
+//   curl http://localhost:3034/about.html
+//   curl http://localhost:3034/%2e%2e/secret.txt     # 400 (.. 인코딩)
 
 // Give this example a separate directory for its files. A compiled binary
 // writes under cwd because /$bunfs/root and ~BUN are read-only.
 const compiled = import.meta.dir.startsWith("/$bunfs") || import.meta.dir.includes("~BUN");
 const scriptDirectory = compiled ? process.cwd() : import.meta.dir;
-const BASE_DIR = `${scriptDirectory}/_allblue_example_data/27_static_dir`;
+const BASE_DIR = `${scriptDirectory}/_allblue_example_data/34_static_dir`;
 
 const PUBLIC = `${BASE_DIR}/_public`;
 
@@ -2179,7 +2384,7 @@ await Bun.write(
 await Bun.write(`${PUBLIC}/hello.txt`, "static dir ok\n");
 
 const server = Bun.serve({
-  port: 3027,
+  port: 3034,
   async fetch(req) {
     const url = new URL(req.url);
     // FIXED (was: a malformed escape like /%E0%A4%A -> URIError -> 500 with
@@ -2205,26 +2410,26 @@ const server = Bun.serve({
   },
 });
 
-console.log(`27 static_dir → ${server.url}`);
+console.log(`34 static_dir → ${server.url}`);
 }
 
-// ========== [28] 28_stream.ts ==========
+// ========== [35] 35_stream.ts ==========
 // Level: Intermediate. Streaming a response.
 // With a ReadableStream body, Bun sends each enqueued chunk as soon as it
 // exists (Transfer-Encoding: chunked); use `curl -N` to see it arrive.
 {
-// 28. ReadableStream 응답 — 청크 스트리밍
-// 실행: bun --hot 28_stream.ts
-// 확인: curl -N http://localhost:3028/stream
+// 35. ReadableStream 응답 — 청크 스트리밍
+// 실행: bun --hot 35_stream.ts
+// 확인: curl -N http://localhost:3035/stream
 
 const server = Bun.serve({
-  port: 3028,
+  port: 3035,
   routes: {
     "/": () => new Response("GET /stream 으로 청크 스트림을 받아보세요"),
     "/stream": () => {
       // start() pushes everything regardless of how fast the client reads.
       // For large or endless data use pull(), which the runtime calls only when
-      // the consumer wants more (backpressure); see [41].
+      // the consumer wants more (backpressure); see [50].
       const stream = new ReadableStream({
         async start(controller) {
           const enc = new TextEncoder();
@@ -2245,18 +2450,18 @@ const server = Bun.serve({
   },
 });
 
-console.log(`28 stream → ${server.url}`);
+console.log(`35 stream → ${server.url}`);
 }
 
-// ========== [29] 29_ws_pubsub.ts ==========
+// ========== [36] 36_ws_pubsub.ts ==========
 // Level: Intermediate. WebSocket rooms with pub/sub.
 // ws.subscribe(topic) joins a topic; server.publish(topic, msg) sends to
 // every subscriber from native code, with no JS loop over sockets.
 // ws.data (set in upgrade()) holds per-connection state.
 {
-// 29. WebSocket Pub/Sub — 방(room) 채팅
-// 실행: bun --hot 29_ws_pubsub.ts
-// 확인: 브라우저 http://localhost:3029/?user=ada&room=lobby
+// 36. WebSocket Pub/Sub — 방(room) 채팅
+// 실행: bun --hot 36_ws_pubsub.ts
+// 확인: 브라우저 http://localhost:3036/?user=ada&room=lobby
 //       다른 탭에서 ?user=bob&room=lobby
 
 type WsData = { username: string; room: string };
@@ -2300,7 +2505,7 @@ const html = `<!DOCTYPE html>
   </html>`;
 
 const server = Bun.serve({
-  port: 3029,
+  port: 3036,
   routes: {
     "/": () =>
       new Response(html, {
@@ -2336,7 +2541,7 @@ const server = Bun.serve({
       // `server` is the const being initialized by Bun.serve(...). Using it
       // inside a handler is fine because handlers run later, after it exists.
       // user and room come straight from the query string with no auth: anyone
-      // can join any room under any name ([69] has the same issue).
+      // can join any room under any name ([90] has the same issue).
       server.publish(ws.data.room, `* ${ws.data.username} joined`);
     },
     message(ws, message) {
@@ -2351,22 +2556,22 @@ const server = Bun.serve({
   },
 });
 
-console.log(`29 ws_pubsub → ${server.url}?user=ada&room=lobby`);
+console.log(`36 ws_pubsub → ${server.url}?user=ada&room=lobby`);
 }
 
-// ========== [30] 30_crud.ts ==========
+// ========== [37] 37_crud.ts ==========
 // Level: Intermediate. REST CRUD on a Map.
 // PUT replaces the whole item (all fields required); PATCH changes only
 // the fields sent; DELETE answers 204 No Content.
 {
-// 30. REST CRUD — GET/POST/PUT/PATCH/DELETE
-// 실행: bun --hot 30_crud.ts
+// 37. REST CRUD — GET/POST/PUT/PATCH/DELETE
+// 실행: bun --hot 37_crud.ts
 // 확인:
-//   curl http://localhost:3030/api/items
-//   curl -X POST http://localhost:3030/api/items -H 'Content-Type: application/json' -d '{"name":"pen"}'
-//   curl -X PUT http://localhost:3030/api/items/1 -H 'Content-Type: application/json' -d '{"name":"pencil","qty":10}'
-//   curl -X PATCH http://localhost:3030/api/items/1 -H 'Content-Type: application/json' -d '{"qty":3}'
-//   curl -X DELETE http://localhost:3030/api/items/1
+//   curl http://localhost:3037/api/items
+//   curl -X POST http://localhost:3037/api/items -H 'Content-Type: application/json' -d '{"name":"pen"}'
+//   curl -X PUT http://localhost:3037/api/items/1 -H 'Content-Type: application/json' -d '{"name":"pencil","qty":10}'
+//   curl -X PATCH http://localhost:3037/api/items/1 -H 'Content-Type: application/json' -d '{"qty":3}'
+//   curl -X DELETE http://localhost:3037/api/items/1
 
 type Item = { id: string; name: string; qty: number };
 
@@ -2392,7 +2597,7 @@ const isName = (v: unknown): v is string => typeof v === "string" && v.trim().le
 const isQty = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0;
 
 const server = Bun.serve({
-  port: 3030,
+  port: 3037,
   routes: {
     "/api/items": {
       GET: () => Response.json([...items.values()]),
@@ -2473,24 +2678,24 @@ const server = Bun.serve({
   },
 });
 
-console.log(`30 crud → ${server.url}`);
+console.log(`37 crud → ${server.url}`);
 }
 
-// ========== [31] 31_sqlite.ts ==========
-// ★ RELATED — official sample "PostgreSQL" uses Bun.sql, the newer API for Postgres/MySQL/SQLite: [50].
+// ========== [38] 38_sqlite.ts ==========
+// ★ RELATED — official sample "PostgreSQL" uses Bun.sql, the newer API for Postgres/MySQL/SQLite: [65].
 // Level: Intermediate. REST over bun:sqlite.
 // bun:sqlite is SQLite compiled into Bun with a synchronous API. db.query()
 // compiles SQL once and caches the prepared statement. `?` placeholders
 // bind values safely: user input is never pasted into SQL text.
 {
-// 31. SQLite REST — bun:sqlite (내장, npm 패키지 아님)
-// 실행: bun --hot 31_sqlite.ts
+// 38. SQLite REST — bun:sqlite (내장, npm 패키지 아님)
+// 실행: bun --hot 38_sqlite.ts
 // 확인:
-//   curl http://localhost:3031/api/posts
-//   curl -X POST http://localhost:3031/api/posts \
+//   curl http://localhost:3038/api/posts
+//   curl -X POST http://localhost:3038/api/posts \
 //     -H 'Content-Type: application/json' \
 //     -d '{"title":"hello","content":"world"}'
-//   curl http://localhost:3031/api/posts/<id>
+//   curl http://localhost:3038/api/posts/<id>
 
 const { Database } = await import("bun:sqlite");
 
@@ -2498,12 +2703,12 @@ const { Database } = await import("bun:sqlite");
 // writes under cwd because /$bunfs/root and ~BUN are read-only.
 const compiled = import.meta.dir.startsWith("/$bunfs") || import.meta.dir.includes("~BUN");
 const scriptDirectory = compiled ? process.cwd() : import.meta.dir;
-const BASE_DIR = `${scriptDirectory}/_allblue_example_data/31_sqlite`;
+const BASE_DIR = `${scriptDirectory}/_allblue_example_data/38_sqlite`;
 
 const dbPath = `${BASE_DIR}/_data/posts.db`;
 await Bun.write(`${BASE_DIR}/_data/.keep`, "");
 
-// The database under 31_sqlite/_data/posts.db persists across runs.
+// The database under 38_sqlite/_data/posts.db persists across runs.
 // For concurrent readers run db.exec("PRAGMA journal_mode = WAL") once.
 // ISO-8601 strings sort correctly as text, so ORDER BY created_at works.
 const db = new Database(dbPath);
@@ -2524,7 +2729,7 @@ const insertPost = db.query(
 const deletePost = db.query("DELETE FROM posts WHERE id = ?");
 
 const server = Bun.serve({
-  port: 3031,
+  port: 3038,
   routes: {
     "/api/posts": {
       // all()은 행 배열, get()은 첫 행 하나(없으면 null)
@@ -2569,10 +2774,10 @@ const server = Bun.serve({
   },
 });
 
-console.log(`31 sqlite → ${server.url} (db: ${dbPath})`);
+console.log(`38 sqlite → ${server.url} (db: ${dbPath})`);
 }
 
-// ========== [32] 32_sqlite_354.ts ==========
+// ========== [39] 39_sqlite_354.ts ==========
 // NEW in Bun 1.4.5 edition.
 {
 
@@ -2588,7 +2793,7 @@ const { existsSync } = await import("node:fs");
 // it does not replace the system one):
 //   BUN_SQLITE_LIB=/path/libsqlite3.dylib   use this library
 //   BUN_SQLITE_LIB=system                   keep the macOS system SQLite
-// [20] and [32] show which SQLite ended up in use.
+// [25] and [39] show which SQLite ended up in use.
 const SQLITE_LIB = (() => {
   const wanted = Bun.env.BUN_SQLITE_LIB;
   if (wanted === "system") return null;
@@ -2639,7 +2844,7 @@ function errorResponse(err: unknown): Response {
  *       stream is read chunk by chunk and abandoned as soon as it is too big,
  *       so a 1 GB body costs `limit` bytes of memory, not 1 GB),
  *   400 if it is not valid JSON.
- * Compare with `await req.json()` in [05]/[30], which does none of this.
+ * Compare with `await req.json()` in [05]/[37], which does none of this.
  */
 async function readJsonCapped(req: Request, limit = 64 * 1024): Promise<unknown> {
   if (!(req.headers.get("content-type") ?? "").includes("application/json")) {
@@ -2695,14 +2900,14 @@ async function readJsonCapped(req: Request, limit = 64 * 1024): Promise<unknown>
 // bun:sqlite has no authorizer; node:sqlite (Node's API, built into Bun
 // too) has db.setAuthorizer(fn). This example uses both.
 // Try:
-//   curl localhost:3032/
-//   curl -X POST localhost:3032/columns -H 'Content-Type: application/json' -d '{"name":"rowid"}'
-//   curl -X POST localhost:3032/columns -H 'Content-Type: application/json' -d '{"name":"note"}'
-//   curl -X POST localhost:3032/report -H 'Content-Type: application/json' \
+//   curl localhost:3039/
+//   curl -X POST localhost:3039/columns -H 'Content-Type: application/json' -d '{"name":"rowid"}'
+//   curl -X POST localhost:3039/columns -H 'Content-Type: application/json' -d '{"name":"note"}'
+//   curl -X POST localhost:3039/report -H 'Content-Type: application/json' \
 //     -d '{"sql":"SELECT name, upper(name) AS shout, price FROM products"}'
-//   curl -X POST localhost:3032/report -H 'Content-Type: application/json' -d '{"sql":"SELECT * FROM users"}'
-//   curl -X POST localhost:3032/report -H 'Content-Type: application/json' -d '{"sql":"DELETE FROM products"}'
-//   curl localhost:3032/authorizer
+//   curl -X POST localhost:3039/report -H 'Content-Type: application/json' -d '{"sql":"SELECT * FROM users"}'
+//   curl -X POST localhost:3039/report -H 'Content-Type: application/json' -d '{"sql":"DELETE FROM products"}'
+//   curl localhost:3039/authorizer
 
 const { DatabaseSync, constants: SQ } = await import("node:sqlite");
 const RESERVED = new Set(["rowid", "oid", "_rowid_"]);
@@ -2759,7 +2964,7 @@ reports.setAuthorizer((action: number, arg1: string | null, arg2: string | null)
 });
 
 const server = Bun.serve({
-  port: 3032,
+  port: 3039,
   routes: {
     "/": () =>
       Response.json({
@@ -2842,26 +3047,91 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`32 sqlite_354 → ${server.url}  (SQLite ${sqliteVersion}${rules354 ? "" : ", 3.54 rules not active"})`);
+console.log(`39 sqlite_354 → ${server.url}  (SQLite ${sqliteVersion}${rules354 ? "" : ", 3.54 rules not active"})`);
 // To stop only this example from code, use this sequence:
 //   await server.stop(); // let in-flight requests finish first
 //   db.close();
 //   reports.close();
 }
 
-// ========== [33] 33_metrics.ts ==========
+// ========== [40] 40_sqlite_statement.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Intermediate.
+// A prepared statement holds native memory until it is collected. close()
+// releases it now. The cast only adds the method to the Node type.
+{
+// 40. node:sqlite 문장 해제
+// 확인: curl http://localhost:3040/
+
+  const { DatabaseSync } = await import("node:sqlite");
+  const server = Bun.serve({
+    port: 3040,
+    fetch() {
+      const db = new DatabaseSync(":memory:");
+      try {
+        const statement = db.prepare("SELECT ? + ? AS total") as ReturnType<typeof db.prepare> & { close(): void };
+        const row = statement.get(12, 30);
+        statement.close();
+        return Response.json({ total: row?.total, statementClosed: true });
+      } finally {
+        db.close();
+      }
+    },
+  });
+
+console.log(`40 sqlite_statement → ${server.url}`);
+}
+
+// ========== [41] 41_sqlite_functions.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Intermediate.
+// db.function(name, fn) makes a JavaScript function callable from SQL,
+// db.aggregate(name, { start, step, result }) an aggregate like SUM, and
+// assigning db.onInsert = fn runs fn for every inserted row (onUpdate and
+// onDelete likewise).
+{
+// 41. bun:sqlite 사용자 함수 · 집계 · 변경 훅
+// 확인: curl http://localhost:3041/
+
+  const { Database } = await import("bun:sqlite");
+  const server = Bun.serve({
+    port: 3041,
+    fetch() {
+      const db = new Database(":memory:");
+      try {
+        db.run("CREATE TABLE items (name TEXT, price INTEGER)");
+        let inserted = 0;
+        db.onInsert = () => { inserted++; };
+        db.function("with_tax", (price: number) => Math.round(price * 1.1));
+        db.aggregate("joined", {
+          start: () => [] as string[],
+          step: (names: string[], name: string) => [...names, name],
+          result: (names: string[]) => names.join("+"),
+        });
+        db.run("INSERT INTO items VALUES ('pen', 1000), ('cup', 5000)");
+        const rows = db.query("SELECT name, with_tax(price) AS total FROM items").all();
+        const all = db.query("SELECT joined(name) AS names FROM items").get();
+        return Response.json({ inserted, rows, all });
+      } finally {
+        db.close();
+      }
+    },
+  });
+
+console.log(`41 sqlite_functions → ${server.url}`);
+}
+
+// ========== [42] 42_metrics.ts ==========
 // Level: Intermediate. Server introspection.
 // pendingRequests / pendingWebSockets / subscriberCount() are live counters
 // kept by the native server; cheap enough for a /metrics endpoint.
 {
-// 33. 메트릭 · requestIP · Server API
-// 실행: bun --hot 33_metrics.ts
+// 42. 메트릭 · requestIP · Server API
+// 실행: bun --hot 42_metrics.ts
 // 확인:
-//   curl http://localhost:3033/whoami
-//   curl http://localhost:3033/metrics
+//   curl http://localhost:3042/whoami
+//   curl http://localhost:3042/metrics
 
 const server = Bun.serve({
-  port: 3033,
+  port: 3042,
   routes: {
     "/": () =>
       new Response("GET /whoami | GET /metrics | WS /ws (메트릭용)\n"),
@@ -2906,23 +3176,23 @@ const server = Bun.serve({
   },
 });
 
-console.log(`33 metrics → ${server.url}`);
+console.log(`42 metrics → ${server.url}`);
 }
 
-// ========== [34] 34_ratelimit.ts ==========
+// ========== [43] 43_ratelimit.ts ==========
 // Level: Intermediate. Fixed-window rate limiting.
 // Each IP gets LIMIT requests per WINDOW_MS; then 429 + Retry-After.
 {
-// 34. Rate limit — IP 기준 고정 윈도우 (인메모리)
-// 실행: bun --hot 34_ratelimit.ts
-// 확인: for i in $(seq 1 8); do curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3034/; done
+// 43. Rate limit — IP 기준 고정 윈도우 (인메모리)
+// 실행: bun --hot 43_ratelimit.ts
+// 확인: for i in $(seq 1 8); do curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3043/; done
 //       (LIMIT=5 → 앞 5개는 200, 이후 429)
 
 // FIXED (was: entries were never removed, so memory grew with every
 // distinct IP). Expired entries are now swept at most once per window,
 // lazily, inside rateLimit(): no timer needed.
 // A fixed window still allows a burst of 2 x LIMIT across a window
-// boundary; a token bucket ([73]) smooths that. State is per process.
+// boundary; a token bucket ([94]) smooths that. State is per process.
 
 const hits = new Map<string, { count: number; resetAt: number }>();
 const LIMIT = 5;
@@ -2953,7 +3223,7 @@ function rateLimit(ip: string): { ok: boolean; remaining: number; resetAt: numbe
 }
 
 const server = Bun.serve({
-  port: 3034,
+  port: 3043,
   fetch(req, srv) {
     const ip = srv.requestIP(req)?.address ?? "unknown";
     const { ok, remaining, resetAt } = rateLimit(ip);
@@ -2983,25 +3253,25 @@ const server = Bun.serve({
   },
 });
 
-console.log(`34 ratelimit → ${server.url} (limit ${LIMIT}/${WINDOW_MS}ms)`);
+console.log(`43 ratelimit → ${server.url} (limit ${LIMIT}/${WINDOW_MS}ms)`);
 }
 
-// ========== [35] 35_graceful.ts ==========
+// ========== [44] 44_graceful.ts ==========
 // Level: Intermediate. Graceful shutdown.
 // server.stop() stops accepting connections and resolves when in-flight
 // requests are done; server.stop(true) cuts them off.
 {
 
-// 35. Graceful shutdown — stop just this example
-// 실행: bun 35_graceful.ts
+// 44. Graceful shutdown — stop just this example
+// 실행: bun 44_graceful.ts
 // 확인:
-//   터미널1: bun 35_graceful.ts
-//   터미널2: curl http://localhost:3035/slow   # 0.8초 걸리는 요청
-//   터미널3: curl -X POST http://localhost:3035/shutdown
+//   터미널1: bun 44_graceful.ts
+//   터미널2: curl http://localhost:3044/slow   # 0.8초 걸리는 요청
+//   터미널3: curl -X POST http://localhost:3044/shutdown
 
 const server = Bun.serve({
   hostname: "127.0.0.1",
-  port: 3035,
+  port: 3044,
   routes: {
     "/": () => new Response("Start GET /slow, then POST /shutdown to drain this listener."),
     "/shutdown": {
@@ -3024,28 +3294,28 @@ const server = Bun.serve({
 
 // A signal handler in a one-server app can use the same server.stop() call.
 // Pass true to cut off in-flight requests instead of waiting for them.
-console.log(`35 graceful → ${server.url} (POST /shutdown)`);
+console.log(`44 graceful → ${server.url} (POST /shutdown)`);
 }
 
-// ========== [36] 36_range.ts ==========
+// ========== [45] 45_range.ts ==========
 // Level: Intermediate. Range requests by hand.
 // Verified on 1.4.4: new Response(Bun.file(path)) already answers Range
 // requests with 206 by itself. This manual version exists to show how it
 // works: parse "bytes=start-end", slice the file lazily with
 // file.slice(start, end), answer 206 + Content-Range, or 416 when invalid.
 {
-// 36. Range 요청 — Bun.file.slice (부분 다운로드 / 미디어 seek)
-// 실행: bun --hot 36_range.ts
+// 45. Range 요청 — Bun.file.slice (부분 다운로드 / 미디어 seek)
+// 실행: bun --hot 45_range.ts
 // 확인:
-//   curl -i http://localhost:3036/file
-//   curl -i -H 'Range: bytes=0-11' http://localhost:3036/file
-//   curl -i -H 'Range: bytes=12-' http://localhost:3036/file
+//   curl -i http://localhost:3045/file
+//   curl -i -H 'Range: bytes=0-11' http://localhost:3045/file
+//   curl -i -H 'Range: bytes=12-' http://localhost:3045/file
 
 // Give this example a separate directory for its files. A compiled binary
 // writes under cwd because /$bunfs/root and ~BUN are read-only.
 const compiled = import.meta.dir.startsWith("/$bunfs") || import.meta.dir.includes("~BUN");
 const scriptDirectory = compiled ? process.cwd() : import.meta.dir;
-const BASE_DIR = `${scriptDirectory}/_allblue_example_data/36_range`;
+const BASE_DIR = `${scriptDirectory}/_allblue_example_data/45_range`;
 
 const FILE = `${BASE_DIR}/_data/range-demo.txt`;
 await Bun.write(
@@ -3054,7 +3324,7 @@ await Bun.write(
 );
 
 const server = Bun.serve({
-  port: 3036,
+  port: 3045,
   routes: {
     "/": () =>
       new Response(
@@ -3127,21 +3397,21 @@ const server = Bun.serve({
   },
 });
 
-console.log(`36 range → ${server.url}`);
+console.log(`45 range → ${server.url}`);
 }
 
-// ========== [37] 37_session.ts ==========
+// ========== [46] 46_session.ts ==========
 // Level: Intermediate. Cookie sessions.
 // The cookie holds only a random id; the data stays on the server.
 {
-// 37. 쿠키 세션 — 로그인 쿠키로 보호 라우트
-// 실행: bun --hot 37_session.ts
+// 46. 쿠키 세션 — 로그인 쿠키로 보호 라우트
+// 실행: bun --hot 46_session.ts
 // 확인:
-//   curl -i -c /tmp/s.txt -b /tmp/s.txt -X POST http://localhost:3037/login \
+//   curl -i -c /tmp/s.txt -b /tmp/s.txt -X POST http://localhost:3046/login \
 //     -H 'Content-Type: application/json' -d '{"user":"ada"}'
-//   curl -i -c /tmp/s.txt -b /tmp/s.txt http://localhost:3037/me
-//   curl -i -c /tmp/s.txt -b /tmp/s.txt -X POST http://localhost:3037/logout
-//   curl -i -c /tmp/s.txt -b /tmp/s.txt http://localhost:3037/me
+//   curl -i -c /tmp/s.txt -b /tmp/s.txt http://localhost:3046/me
+//   curl -i -c /tmp/s.txt -b /tmp/s.txt -X POST http://localhost:3046/logout
+//   curl -i -c /tmp/s.txt -b /tmp/s.txt http://localhost:3046/me
 
 type Session = { user: string; createdAt: number };
 
@@ -3153,7 +3423,7 @@ const sessions = new Map<string, Session>();
 const SESSION_TTL_MS = 60 * 60 * 1000;
 
 const server = Bun.serve({
-  port: 3037,
+  port: 3046,
   routes: {
     "/": () =>
       new Response(
@@ -3205,10 +3475,10 @@ const server = Bun.serve({
   },
 });
 
-console.log(`37 session → ${server.url}`);
+console.log(`46 session → ${server.url}`);
 }
 
-// ========== [38] 38_validation.ts ==========
+// ========== [47] 47_validation.ts ==========
 {
 // Level: Intermediate. Validating JSON input properly.
 // Status codes that tell the client exactly what went wrong:
@@ -3220,8 +3490,8 @@ console.log(`37 session → ${server.url}`);
 // The validator returns a fully typed object, so code after it never
 // touches `unknown` data again.
 // Try:
-//   curl -X POST localhost:3038/api/signup -H 'Content-Type: application/json' -d '{"email":"x","age":-1,"emial":1}'
-//   curl -X POST localhost:3038/api/signup -H 'Content-Type: application/json' -d '{"email":"a@b.co","name":"Ada","age":36}'
+//   curl -X POST localhost:3047/api/signup -H 'Content-Type: application/json' -d '{"email":"x","age":-1,"emial":1}'
+//   curl -X POST localhost:3047/api/signup -H 'Content-Type: application/json' -d '{"email":"a@b.co","name":"Ada","age":36}'
 
 /**
  * An Error that carries an HTTP status and optional machine-readable
@@ -3255,7 +3525,7 @@ function errorResponse(err: unknown): Response {
  *       stream is read chunk by chunk and abandoned as soon as it is too big,
  *       so a 1 GB body costs `limit` bytes of memory, not 1 GB),
  *   400 if it is not valid JSON.
- * Compare with `await req.json()` in [05]/[30], which does none of this.
+ * Compare with `await req.json()` in [05]/[37], which does none of this.
  */
 async function readJsonCapped(req: Request, limit = 64 * 1024): Promise<unknown> {
   if (!(req.headers.get("content-type") ?? "").includes("application/json")) {
@@ -3309,7 +3579,7 @@ function validateSignup(input: unknown): Signup {
 }
 
 const server = Bun.serve({
-  port: 3038,
+  port: 3047,
   routes: {
     "/api/signup": {
       POST: async (req) => {
@@ -3322,10 +3592,10 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`38 validation → ${server.url}`);
+console.log(`47 validation → ${server.url}`);
 }
 
-// ========== [39] 39_rest_paging_ifmatch.ts ==========
+// ========== [48] 48_rest_paging_ifmatch.ts ==========
 {
 // Level: Intermediate. A REST API with the three things real APIs need.
 // 1. LOCATION on create: POST answers 201 with "Location: /api/notes/7",
@@ -3343,8 +3613,8 @@ console.log(`38 validation → ${server.url}`);
 // SQLite runs in ":memory:" here, so data resets on restart. RETURNING *
 // gives back the written row in the same statement.
 // Try:
-//   curl 'localhost:3039/api/notes?limit=2'
-//   curl -i -X PATCH localhost:3039/api/notes/1 -H 'Content-Type: application/json' -H 'If-Match: "1"' -d '{"text":"edited"}'
+//   curl 'localhost:3048/api/notes?limit=2'
+//   curl -i -X PATCH localhost:3048/api/notes/1 -H 'Content-Type: application/json' -H 'If-Match: "1"' -d '{"text":"edited"}'
 //   (run it twice: the second time you get 412)
 
 const { Database } = await import("bun:sqlite");
@@ -3381,7 +3651,7 @@ function errorResponse(err: unknown): Response {
  *       stream is read chunk by chunk and abandoned as soon as it is too big,
  *       so a 1 GB body costs `limit` bytes of memory, not 1 GB),
  *   400 if it is not valid JSON.
- * Compare with `await req.json()` in [05]/[30], which does none of this.
+ * Compare with `await req.json()` in [05]/[37], which does none of this.
  */
 async function readJsonCapped(req: Request, limit = 64 * 1024): Promise<unknown> {
   if (!(req.headers.get("content-type") ?? "").includes("application/json")) {
@@ -3449,7 +3719,7 @@ function idOf(raw: string): number {
 }
 
 const server = Bun.serve({
-  port: 3039,
+  port: 3048,
   routes: {
     "/api/notes": {
       GET: (req) => {
@@ -3496,10 +3766,10 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`39 rest_paging_ifmatch → ${server.url}`);
+console.log(`48 rest_paging_ifmatch → ${server.url}`);
 }
 
-// ========== [40] 40_etag_304.ts ==========
+// ========== [49] 49_etag_304.ts ==========
 {
 // Level: Intermediate. Conditional GET: ETag / If-None-Match and
 // Last-Modified / If-Modified-Since.
@@ -3512,9 +3782,9 @@ console.log(`39 rest_paging_ifmatch → ${server.url}`);
 // "store it, but revalidate every time", which is exactly this dance.
 // A 304 must still carry the ETag so the client can keep using it.
 // Try:
-//   curl -i localhost:3040/report             (note the ETag)
-//   curl -i localhost:3040/report -H 'If-None-Match: "<etag>"'   -> 304
-//   curl -X POST localhost:3040/report/bump    (changes the content)
+//   curl -i localhost:3049/report             (note the ETag)
+//   curl -i localhost:3049/report -H 'If-None-Match: "<etag>"'   -> 304
+//   curl -X POST localhost:3049/report/bump    (changes the content)
 
 /** SHA-256 as hex. Bun.CryptoHasher is native (BoringSSL) and incremental. */
 const sha256hex = (data: string | Uint8Array) => new Bun.CryptoHasher("sha256").update(data).digest("hex");
@@ -3538,7 +3808,7 @@ function matches(header: string | null): boolean {
 }
 
 const server = Bun.serve({
-  port: 3040,
+  port: 3049,
   routes: {
     "/report": (req) => {
       const headers = { ETag: etag, "Last-Modified": lastModified.toUTCString(), "Cache-Control": "no-cache" };
@@ -3562,10 +3832,10 @@ const server = Bun.serve({
   fetch: () => Response.json({ error: "Not Found" }, { status: 404 }),
 });
 
-console.log(`40 etag_304 → ${server.url}`);
+console.log(`49 etag_304 → ${server.url}`);
 }
 
-// ========== [41] 41_ndjson_stream.ts ==========
+// ========== [50] 50_ndjson_stream.ts ==========
 {
 // Level: Intermediate. Streaming a large result as NDJSON.
 // Response.json(bigArray) builds the WHOLE string in memory before the
@@ -3578,8 +3848,8 @@ console.log(`40 etag_304 → ${server.url}`);
 // The statement is created with db.prepare() per export and finalized
 // at the end: an unfinished iterator keeps its statement busy, so two
 // exports sharing one cached statement would corrupt each other.
-// Reading it: see [78] (Bun's JSONL.parseChunk) or:
-//   curl -N localhost:3041/export.ndjson | head -3
+// Reading it: see [101] (Bun's JSONL.parseChunk) or:
+//   curl -N localhost:3050/export.ndjson | head -3
 
 const { Database } = await import("bun:sqlite");
 
@@ -3618,7 +3888,7 @@ function exportStream(): Response {
 }
 
 const server = Bun.serve({
-  port: 3041,
+  port: 3050,
   routes: {
     "/export.ndjson": () => exportStream(),
     "/export.json": () => Response.json(db.query(`SELECT * FROM events ORDER BY id`).all()), // for comparison
@@ -3627,17 +3897,17 @@ const server = Bun.serve({
   fetch: () => Response.json({ error: "Not Found" }, { status: 404 }),
 });
 
-console.log(`41 ndjson_stream → ${server.url}`);
+console.log(`50 ndjson_stream → ${server.url}`);
 }
 
-// ========== [42] 42_slow_flaky.ts ==========
+// ========== [51] 51_slow_flaky.ts ==========
 {
 
 /** Read a query parameter. */
 const qp = (req: Request, name: string) => new URL(req.url).searchParams.get(name);
 
 // Level: Intermediate. Endpoints that misbehave on purpose, so clients
-// can practice timeouts, cancellation and retries (see also the client patterns in [78]).
+// can practice timeouts, cancellation and retries (see also the client patterns in [101]).
 // GET /slow?ms=2000
 //   Answers after ms. req.signal is an AbortSignal that Bun fires when
 //   the CLIENT disconnects (aborted, timed out, closed). Listening to it
@@ -3648,14 +3918,14 @@ const qp = (req: Request, name: string) => new URL(req.url).searchParams.get(nam
 //   200. 503 means "temporary, try again later". The key map is capped
 //   so it cannot be used to fill memory.
 // Try:
-//   curl -m 1 'localhost:3042/slow?ms=3000'; curl localhost:3042/stats
-//   for i in 1 2 3; do curl -s 'localhost:3042/flaky?key=k&fail=2'; echo; done
+//   curl -m 1 'localhost:3051/slow?ms=3000'; curl localhost:3051/stats
+//   for i in 1 2 3; do curl -s 'localhost:3051/flaky?key=k&fail=2'; echo; done
 
 const stats = { slow: 0, aborted: 0, flaky503: 0 };
 const counts = new Map<string, number>();
 
 const server = Bun.serve({
-  port: 3042,
+  port: 3051,
   routes: {
     "/slow": async (req) => {
       stats.slow++;
@@ -3693,10 +3963,10 @@ const server = Bun.serve({
   fetch: () => Response.json({ error: "Not Found" }, { status: 404 }),
 });
 
-console.log(`42 slow_flaky → ${server.url}`);
+console.log(`51 slow_flaky → ${server.url}`);
 }
 
-// ========== [43] 43_csrf.ts ==========
+// ========== [52] 52_csrf.ts ==========
 {
 // Level: Intermediate. CSRF protection with Bun.CSRF.
 // Cross-Site Request Forgery: evil.com contains a form that POSTs to
@@ -3714,7 +3984,7 @@ console.log(`42 slow_flaky → ${server.url}`);
 // Verified on 1.4.4: Bun.CSRF.verify("") THROWS ("Token must be a
 // non-empty string") instead of returning false, so empty tokens are
 // rejected first.
-// Try: open http://localhost:3043/form in a browser and submit.
+// Try: open http://localhost:3052/form in a browser and submit.
 
 /**
  * An Error that carries an HTTP status and optional machine-readable
@@ -3754,7 +4024,7 @@ function sessionOf(req: Bun.BunRequest): string {
 }
 
 const server = Bun.serve({
-  port: 3043,
+  port: 3052,
   routes: {
     "/form": (req) => {
       const token = Bun.CSRF.generate(secretFor(sessionOf(req)), { expiresIn: 10 * 60 * 1000 });
@@ -3786,10 +4056,10 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`43 csrf → ${server.url}form`);
+console.log(`52 csrf → ${server.url}form`);
 }
 
-// ========== [44] 44_html_rewriter.ts ==========
+// ========== [53] 53_html_rewriter.ts ==========
 {
 // Level: Intermediate. HTMLRewriter: change or read HTML as a stream.
 // You register CSS selectors and handlers; the rewriter calls them while
@@ -3799,7 +4069,7 @@ console.log(`43 csrf → ${server.url}form`);
 //   text(t)      text chunks; t.lastInTextNode marks the end of a node
 // Content inserted with { html: true } is parsed as HTML; without it,
 // it is escaped as text.
-// Try: curl localhost:3044/rewritten ; curl localhost:3044/extract
+// Try: curl localhost:3053/rewritten ; curl localhost:3053/extract
 
 const PAGE = `<!doctype html><html><head><title>Rewriter demo</title>
 <script>console.log("tracking")</script></head>
@@ -3846,7 +4116,7 @@ async function extract() {
 
 const html = (body: string) => new Response(body, { headers: { "Content-Type": "text/html; charset=utf-8" } });
 const server = Bun.serve({
-  port: 3044,
+  port: 3053,
   routes: {
     "/original": () => html(PAGE),
     "/rewritten": async () => html(await rewrite()),
@@ -3855,10 +4125,10 @@ const server = Bun.serve({
   fetch: () => Response.json({ error: "Not Found" }, { status: 404 }),
 });
 
-console.log(`44 html_rewriter → ${server.url}rewritten`);
+console.log(`53 html_rewriter → ${server.url}rewritten`);
 }
 
-// ========== [45] 45_cron.ts ==========
+// ========== [54] 54_cron.ts ==========
 {
 // Level: Intermediate. Scheduled work with Bun.cron.
 // Bun.cron(expr, fn) runs fn inside this process on a cron schedule
@@ -3873,8 +4143,8 @@ console.log(`44 html_rewriter → ${server.url}rewritten`);
 // Keep the job function separate from the schedule, so it can also be
 // triggered by hand (POST /run-now) and tested.
 // Try:
-//   curl 'localhost:3045/next?expr=0%209%20*%20*%20MON-FRI&count=3&tz=Asia/Seoul'
-//   curl localhost:3045/status
+//   curl 'localhost:3054/next?expr=0%209%20*%20*%20MON-FRI&count=3&tz=Asia/Seoul'
+//   curl localhost:3054/status
 
 /**
  * An Error that carries an HTTP status and optional machine-readable
@@ -3914,7 +4184,7 @@ async function cleanupJob() {
 const job = Bun.cron("* * * * *", cleanupJob);
 
 const server = Bun.serve({
-  port: 3045,
+  port: 3054,
   routes: {
     "/status": () => Response.json({ schedule: job.cron, runs, lastRun, nextRun: Bun.cron.parse(job.cron)?.toISOString() ?? null }),
     "/run-now": {
@@ -3947,14 +4217,14 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`45 cron → ${server.url}status`);
+console.log(`54 cron → ${server.url}status`);
 // When stopping the example from code, stop the timer so it cannot fire again:
 //   job.stop();
 //   await server.stop();
 }
 
-// ========== [46] 46_shell_spawn.ts ==========
-// ★ IMPORTANT — official bun.com sample "Shell" (safety side); scripting features and a pitfall: [53].
+// ========== [55] 55_shell_spawn.ts ==========
+// ★ IMPORTANT — official bun.com sample "Shell" (safety side); scripting features and a pitfall: [71].
 {
 // Level: Intermediate. Running other programs: Bun Shell ($) and Bun.spawn.
 //   $`cmd ${value}`   Bun's own shell (cross-platform built-ins like
@@ -3970,8 +4240,8 @@ console.log(`45 cron → ${server.url}status`);
 // Never expose endpoints like these on a public server; they are here
 // on localhost to show the APIs. Only harmless commands are used.
 // Try:
-//   curl 'localhost:3046/echo?text=;%20rm%20-rf%20/'
-//   curl localhost:3046/bun-version
+//   curl 'localhost:3055/echo?text=;%20rm%20-rf%20/'
+//   curl localhost:3055/bun-version
 
 const { $ } = await import("bun");
 
@@ -4010,7 +4280,7 @@ function errorResponse(err: unknown): Response {
 const qp = (req: Request, name: string) => new URL(req.url).searchParams.get(name);
 
 const server = Bun.serve({
-  port: 3046,
+  port: 3055,
   routes: {
     "/bun-version": async () => {
       const proc = Bun.spawn([process.execPath, "--version"], { stdout: "pipe", stderr: "pipe", env: BUN_CHILD_ENV });
@@ -4036,10 +4306,66 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`46 shell_spawn → ${server.url}`);
+console.log(`55 shell_spawn → ${server.url}`);
 }
 
-// ========== [47] 47_bun_test.ts ==========
+// ========== [56] 56_shell_env.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Intermediate.
+// `NAME=value command` sets the variable for that one command only, as in
+// POSIX shells. .env({}) starts from an empty environment.
+{
+// 56. Bun Shell 환경변수 접두사
+// 확인: curl http://localhost:3056/
+
+  const { $ } = await import("bun");
+  const printSample = "console.log(Bun.env.ALLBLUE_SAMPLE ?? 'unset')";
+  const childEnv = { BUN_BE_BUN: "1" }; // a compiled binary must still act as `bun`
+  const server = Bun.serve({
+    port: 3056,
+    async fetch() {
+      const result = await $`
+        ALLBLUE_SAMPLE=inside ${process.execPath} --no-env-file -e ${printSample}
+        ${process.execPath} --no-env-file -e ${printSample}
+      `.env(childEnv).text();
+      const [firstCommand, nextCommand] = result.trim().split(/\r?\n/);
+      return Response.json({ firstCommand, nextCommand });
+    },
+  });
+
+console.log(`56 shell_env → ${server.url}`);
+}
+
+// ========== [57] 57_tla_exit.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Intermediate.
+// A top-level await whose promise nothing can ever settle used to keep the
+// process hanging. Now Bun warns and exits with code 13, like Node. A server
+// or a timer keeps the process alive, so real services are not affected.
+{
+// 57. 끝나지 않는 top-level await → 종료 코드 13
+// 확인: curl http://localhost:3057/
+
+  const server = Bun.serve({
+    port: 3057,
+    async fetch() {
+      const run = async (code: string) => {
+        const child = Bun.spawn([process.execPath, "--no-env-file", "-e", code], {
+          env: { ...process.env, BUN_BE_BUN: "1" },
+          stdout: "ignore",
+          stderr: "ignore",
+        });
+        return await child.exited;
+      };
+      return Response.json({
+        neverSettles: await run("await new Promise(() => {});"),
+        settlesLater: await run("await Bun.sleep(50);"),
+      });
+    },
+  });
+
+console.log(`57 tla_exit → ${server.url}`);
+}
+
+// ========== [58] 58_bun_test.ts ==========
 // ★ IMPORTANT — official bun.com showcase sample "Testing" (and the
 // toolchain command `bun test`).
 {
@@ -4074,9 +4400,9 @@ console.log(`46 shell_spawn → ${server.url}`);
 //   --rerun-each <n> (find flaky tests), --reporter=junit for CI.
 // The file that tests THIS file (the SELF-TEST section at the bottom) is a bun:test suite too.
 // Try:
-//   curl localhost:3047/run
-//   curl 'localhost:3047/run?coverage=1'
-//   curl localhost:3047/run-failing
+//   curl localhost:3058/run
+//   curl 'localhost:3058/run?coverage=1'
+//   curl localhost:3058/run-failing
 
 const { tmpdir } = await import("node:os");
 const { mkdtemp } = await import("node:fs/promises");
@@ -4273,7 +4599,7 @@ function testSummary(output: string) {
 await ensureToolchainProject();
 
 const server = Bun.serve({
-  port: 3047,
+  port: 3058,
   routes: {
     "/run": async (req, srv) => {
       // 이 요청만 idleTimeout을 60초로 늘린다. 테스트 실행이 오래 걸려서
@@ -4295,13 +4621,107 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`47 bun_test ★ → ${server.url}run`);
+console.log(`58 bun_test ★ → ${server.url}run`);
 }
 
-// ========== [48] 48_toolchain.ts ==========
+// ========== [59] 59_vitest.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Intermediate.
+// `import ... from "vitest"` works in bun test without installing vitest.
+// vi.mock() is hoisted above the imports, so values its factory reads must
+// come from vi.hoisted(). Async assertions (.resolves, .rejects) now return
+// promises: await them.
+{
+// 59. Vitest 호환 — vi.hoisted · vi.mock
+// 확인: curl -X POST http://localhost:3059/
+
+const SUM_SOURCE = `
+export function sum(values: readonly number[]): number {
+  return values.reduce((total, value) => total + value, 0);
+}
+
+export async function readSamples(): Promise<readonly number[]> {
+  return [3, 5];
+}
+`;
+
+  const { tmpdir } = await import("node:os");
+  const dir = `${tmpdir()}/allblue-vitest`;
+  await Bun.write(`${dir}/sum.ts`, SUM_SOURCE);
+  await Bun.write(`${dir}/readings.test.ts`, `
+import { expect, test, vi } from "vitest";
+import { readSamples, sum } from "./sum";
+
+const mockRead = vi.hoisted(() => vi.fn(async () => [12, 30]));
+vi.mock("./sum", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./sum")>()),
+  readSamples: mockRead,
+}));
+
+test("uses the hoisted sample source", async () => {
+  await expect(readSamples().then(sum)).resolves.toBe(42);
+  expect(mockRead).toHaveBeenCalledTimes(1);
+});
+`);
+  const server = Bun.serve({
+    port: 3059,
+    routes: {
+      "/": {
+        async POST() {
+          const run = Bun.spawn(
+            [process.execPath, "--no-env-file", "--no-install", "test", "./readings.test.ts"],
+            { cwd: dir, env: { ...process.env, BUN_BE_BUN: "1" }, stdout: "ignore", stderr: "ignore" },
+          );
+          const exitCode = await run.exited;
+          return Response.json({ exitCode }, { status: exitCode === 0 ? 200 : 500 });
+        },
+      },
+    },
+  });
+
+console.log(`59 vitest → ${server.url}`);
+}
+
+// ========== [60] 60_lint_fmt.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Intermediate.
+// Both are built into the bun binary: no ESLint or Prettier to install.
+// `bun lint` exits 1 when it finds an error, and `bun fmt --check` exits 1
+// when a file is not formatted, so both work as CI gates. `bun lint --fix`
+// and `bun fmt` rewrite the files; --staged limits them to staged files.
+{
+// 60. bun lint · bun fmt — 내장 린터와 포매터
+// 확인: curl http://localhost:3060/
+
+  const { tmpdir } = await import("node:os");
+  const dir = `${tmpdir()}/allblue-lint`;
+  await Bun.write(`${dir}/messy.ts`, "const  a = 1;debugger\nexport {a}\n");
+  const server = Bun.serve({
+    port: 3060,
+    async fetch() {
+      const run = async (...args: string[]) => {
+        const child = Bun.spawn([process.execPath, ...args, "messy.ts"], {
+          cwd: dir,
+          env: { ...process.env, BUN_BE_BUN: "1" },
+          stdout: "pipe",
+          stderr: "pipe",
+        });
+        const [out, err, exitCode] = await Promise.all([
+          new Response(child.stdout).text(),
+          new Response(child.stderr).text(),
+          child.exited,
+        ]);
+        return { exitCode, output: (out + err).trim().split(/\r?\n/).slice(0, 12) };
+      };
+      return Response.json({ lint: await run("lint"), format: await run("fmt", "--check") });
+    },
+  });
+
+console.log(`60 lint_fmt → ${server.url}`);
+}
+
+// ========== [61] 61_toolchain.ts ==========
 {
 // Level: Intermediate. The rest of the bun toolchain: run, install,
-// build, check, fmt (test is [47]). One binary replaces node + npm +
+// build, check, fmt (test is [58]). One binary replaces node + npm +
 // tsc + esbuild + prettier + jest. Each endpoint below runs the real
 // command on the throwaway project and shows its output.
 //
@@ -4330,10 +4750,10 @@ console.log(`47 bun_test ★ → ${server.url}run`);
 //   Bundles TS/JSX/CSS/HTML for the browser (--target browser, default)
 //   or for Bun/Node (--target bun|node). --minify, --sourcemap,
 //   --splitting, --outdir. `bun build ./index.html --production` builds
-//   a whole site; `bun ./index.html` starts a dev server ([80]).
+//   a whole site; `bun ./index.html` starts a dev server ([104]).
 //   `bun build --compile app.ts` makes a single-file executable that
 //   contains the Bun runtime (tens of MB; cross-compile with --target
-//   bun-linux-x64 etc.). The same bundler is available as Bun.build() ([80]).
+//   bun-linux-x64 etc.). The same bundler is available as Bun.build() ([104]).
 //
 // bun check   (replaces tsc --noEmit; new in 1.4.4)
 //   Type-checks using the nearest tsconfig.json and prints the same
@@ -4350,11 +4770,11 @@ console.log(`47 bun_test ★ → ${server.url}run`);
 //   and prints the result; `--staged` formats only git-staged files.
 //
 // Try:
-//   curl localhost:3048/run
-//   curl localhost:3048/install
-//   curl localhost:3048/build
-//   curl localhost:3048/check
-//   curl localhost:3048/fmt
+//   curl localhost:3061/run
+//   curl localhost:3061/install
+//   curl localhost:3061/build
+//   curl localhost:3061/check
+//   curl localhost:3061/fmt
 
 const { tmpdir } = await import("node:os");
 const { mkdtemp } = await import("node:fs/promises");
@@ -4540,7 +4960,7 @@ await ensureToolchainProject();
 const cwd = TOOLCHAIN_DIR;
 
 const server = Bun.serve({
-  port: 3048,
+  port: 3061,
   routes: {
     "/run": async () => {
       const script = await runBun(["run", "hello"], { cwd });
@@ -4591,10 +5011,81 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`48 toolchain → ${server.url}`);
+console.log(`61 toolchain → ${server.url}`);
 }
 
-// ========== [49] 49_websockets.ts ==========
+// ========== [62] 62_module_glob.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Intermediate.
+// import.meta.glob("./handlers/*.ts") returns { path: () => import(path) }.
+// Modules load only when called; { import: "run" } picks one export. It works
+// in the runtime, tests, the bundler and the dev server.
+{
+// 62. import.meta.glob — 패턴으로 모듈 찾기
+// 확인: curl http://localhost:3062/
+//   curl http://localhost:3062/status
+
+  const { tmpdir } = await import("node:os");
+  const dir = `${tmpdir()}/allblue-glob`;
+  await Bun.write(`${dir}/handlers/ping.ts`, 'export const run = () => "pong";');
+  await Bun.write(`${dir}/handlers/status.ts`, 'export const run = () => "ready";');
+  await Bun.write(`${dir}/index.ts`, 'export const handlers = import.meta.glob("./handlers/*.ts", { import: "run" });');
+  const { handlers }: { handlers: Record<string, () => Promise<() => string>> } =
+    await import(Bun.pathToFileURL(`${dir}/index.ts`).href);
+  const server = Bun.serve({
+    port: 3062,
+    routes: {
+      "/": () => Response.json({ files: Object.keys(handlers).sort() }),
+      "/:name": async (request) => {
+        const load = handlers[`./handlers/${request.params.name}.ts`];
+        if (!load) return new Response("Unknown handler\n", { status: 404 });
+        const run = await load();
+        return Response.json({ result: run() });
+      },
+    },
+  });
+
+console.log(`62 module_glob → ${server.url}`);
+}
+
+// ========== [63] 63_declarations.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Intermediate.
+// dts: true (CLI: --dts) emits .d.ts files next to the bundle, so a library
+// needs no separate tsc step. --library also writes the package.json fields.
+{
+// 63. Bun.build dts — 타입 선언 함께 생성
+// 확인: curl http://localhost:3063/
+
+const SUM_SOURCE = `
+export function sum(values: readonly number[]): number {
+  return values.reduce((total, value) => total + value, 0);
+}
+
+export async function readSamples(): Promise<readonly number[]> {
+  return [3, 5];
+}
+`;
+
+  const { basename } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const dir = `${tmpdir()}/allblue-dts`;
+  await Bun.write(`${dir}/sum.ts`, SUM_SOURCE);
+  const server = Bun.serve({
+    port: 3063,
+    async fetch() {
+      const { outputs } = await Bun.build({ entrypoints: [`${dir}/sum.ts`], target: "bun", dts: true });
+      const declaration = outputs.find((file) => file.kind === "declaration");
+      if (!declaration) throw new Error("Type declaration is missing");
+      return Response.json({
+        files: outputs.map((file) => basename(file.path)).sort(),
+        declaration: await declaration.text(),
+      });
+    },
+  });
+
+console.log(`63 declarations → ${server.url}`);
+}
+
+// ========== [64] 64_websockets.ts ==========
 // ★ IMPORTANT — official bun.com showcase sample "WebSockets".
 {
 // Level: Intermediate. The reference shape of a Bun WebSocket server.
@@ -4604,8 +5095,8 @@ console.log(`48 toolchain → ${server.url}`);
 // subscribes to ws.data.room; message() does ws.publish(room, message).
 // This version keeps that shape and adds the parts a real one needs.
 // Deeper topics live elsewhere, so they are not repeated here:
-//   [21] echo basics  [29] rooms page  [66] backpressure/cork
-//   [71] ws.publish vs server.publish  [73] RPC protocol + rate limit
+//   [26] echo basics  [36] rooms page  [86] backpressure/cork
+//   [92] ws.publish vs server.publish  [94] RPC protocol + rate limit
 //
 // What is new here
 //   - `websocket: { data: {} as Chat }` types ws.data (the 1.3+ style:
@@ -4625,10 +5116,10 @@ console.log(`48 toolchain → ${server.url}`);
 //     Browsers cannot set headers on a WebSocket; Bun can, which is how a
 //     backend service authenticates to another one (GET /client-demo).
 // Try:
-//   open http://localhost:3049/ in two tabs
-//   curl localhost:3049/client-demo
-//   curl localhost:3049/rooms/lobby
-//   curl -X POST localhost:3049/rooms/lobby/broadcast -d 'deploy finished'
+//   open http://localhost:3064/ in two tabs
+//   curl localhost:3064/client-demo
+//   curl localhost:3064/rooms/lobby
+//   curl -X POST localhost:3064/rooms/lobby/broadcast -d 'deploy finished'
 
 /**
  * An Error that carries an HTTP status and optional machine-readable
@@ -4675,7 +5166,7 @@ document.getElementById("f").onsubmit = (e) => { e.preventDefault(); const i = d
 
 // 핸들러 안에서 server를 다시 쓰니 타입을 직접 적어 줘야 TS가 헷갈리지 않는다
 const server: import("bun").Server<Chat> = Bun.serve({
-  port: 3049,
+  port: 3064,
   routes: {
     "/": new Response(page, { headers: { "Content-Type": "text/html; charset=utf-8" } }),
     "/rooms/:room": (req) => {
@@ -4697,7 +5188,7 @@ const server: import("bun").Server<Chat> = Bun.serve({
       const room = `demo-${crypto.randomUUID().slice(0, 8)}`;
       const open = (name: string) =>
         new Promise<WebSocket>((resolve, reject) => {
-          const ws = new WebSocket(`ws://127.0.0.1:3049/ws?room=${room}&name=${name}`, {
+          const ws = new WebSocket(`ws://127.0.0.1:3064/ws?room=${room}&name=${name}`, {
             protocols: ["chat.v1"],
             headers: { "User-Agent": "bun-service-client" }, // Bun-only option
           });
@@ -4765,10 +5256,10 @@ const server: import("bun").Server<Chat> = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`49 websockets ★ → ${server.url}`);
+console.log(`64 websockets ★ → ${server.url}`);
 }
 
-// ========== [50] 50_bun_sql.ts ==========
+// ========== [65] 65_bun_sql.ts ==========
 // ★ IMPORTANT — official bun.com showcase sample "PostgreSQL".
 {
 // Level: Intermediate. Bun.sql: one tagged-template API for PostgreSQL,
@@ -4807,12 +5298,12 @@ console.log(`49 websockets ★ → ${server.url}`);
 // Errors: SQLite throws SQLiteError (code "SQLITE_CONSTRAINT_UNIQUE");
 // Postgres throws PostgresError (errno "23505" = unique violation).
 // Try:
-//   curl 'localhost:3050/users?active=true&limit=10'
-//   curl 'localhost:3050/users/by-ids?ids=1,3'
-//   curl 'localhost:3050/users/sorted?by=name&dir=desc'
-//   curl localhost:3050/users -H 'Content-Type: application/json' -d '{"name":"Eve","email":"eve@example.com","role":"admin"}'
-//   curl -X POST localhost:3050/tx-demo
-//   curl localhost:3050/pipelining
+//   curl 'localhost:3065/users?active=true&limit=10'
+//   curl 'localhost:3065/users/by-ids?ids=1,3'
+//   curl 'localhost:3065/users/sorted?by=name&dir=desc'
+//   curl localhost:3065/users -H 'Content-Type: application/json' -d '{"name":"Eve","email":"eve@example.com","role":"admin"}'
+//   curl -X POST localhost:3065/tx-demo
+//   curl localhost:3065/pipelining
 
 const { SQL } = await import("bun");
 
@@ -4848,7 +5339,7 @@ function errorResponse(err: unknown): Response {
  *       stream is read chunk by chunk and abandoned as soon as it is too big,
  *       so a 1 GB body costs `limit` bytes of memory, not 1 GB),
  *   400 if it is not valid JSON.
- * Compare with `await req.json()` in [05]/[30], which does none of this.
+ * Compare with `await req.json()` in [05]/[37], which does none of this.
  */
 async function readJsonCapped(req: Request, limit = 64 * 1024): Promise<unknown> {
   if (!(req.headers.get("content-type") ?? "").includes("application/json")) {
@@ -4917,7 +5408,7 @@ function validUser(v: unknown) {
 }
 
 const server = Bun.serve({
-  port: 3050,
+  port: 3065,
   routes: {
     "/": () => Response.json({ adapter, table: "bun_demo_users" }),
     "/users": {
@@ -5009,13 +5500,61 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`50 bun_sql ★ → ${server.url}  (adapter: ${adapter})`);
+console.log(`65 bun_sql ★ → ${server.url}  (adapter: ${adapter})`);
 // To stop only this example from code, use this sequence:
 //   await server.stop();
 //   await sql.close();
 }
 
-// ========== [51] 51_bun_redis.ts ==========
+// ========== [66] 66_postgres_copy.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Intermediate.
+// Needs a real PostgreSQL: set BUN_DEMO_PG_URL, otherwise the route answers
+// 503. COPY ... FROM STDIN exposes .writable(); query.cancel() rejects with
+// ERR_POSTGRES_QUERY_CANCELLED, and since 1.5.0 a query cancelled while still
+// waiting for a connection is no longer sent to the server.
+{
+// 66. Bun.SQL COPY 스트림 · 쿼리 취소
+// 확인: curl -X POST http://localhost:3066/
+
+  const { default: assert } = await import("node:assert/strict");
+  const server = Bun.serve({
+    port: 3066,
+    routes: {
+      "/": {
+        async POST() {
+          const url = Bun.env.BUN_DEMO_PG_URL;
+          if (!url) return new Response("Set BUN_DEMO_PG_URL to a test PostgreSQL server\n", { status: 503 });
+          const db = new Bun.SQL(url, { max: 1, connectionTimeout: 3 });
+          try {
+            await db`CREATE TEMP TABLE allblue_demo_readings (units integer NOT NULL)`;
+            await new Blob(["12\n30\n"]).stream().pipeTo(
+              db`COPY pg_temp.allblue_demo_readings (units) FROM STDIN (FORMAT csv)`.writable(),
+            );
+            // Reserve the only connection so the INSERT has to wait in the pool.
+            const reserved = await db.reserve();
+            let cancelled: Promise<void>;
+            try {
+              const query = db`INSERT INTO pg_temp.allblue_demo_readings VALUES (99)`.execute();
+              cancelled = assert.rejects(Promise.resolve(query), { code: "ERR_POSTGRES_QUERY_CANCELLED" });
+              query.cancel();
+            } finally {
+              await reserved.release();
+            }
+            await cancelled;
+            const [result] = await db`SELECT count(*)::integer AS rows, sum(units)::integer AS total FROM pg_temp.allblue_demo_readings`;
+            return Response.json({ ...result, cancelled: true });
+          } finally {
+            await db.close();
+          }
+        },
+      },
+    },
+  });
+
+console.log(`66 postgres_copy → ${server.url}`);
+}
+
+// ========== [67] 67_bun_redis.ts ==========
 // ★ IMPORTANT — official bun.com showcase sample "Redis".
 {
 
@@ -5058,7 +5597,7 @@ const qp = (req: Request, name: string) => new URL(req.url).searchParams.get(nam
  * Bun's client starts with HELLO 3 to switch to RESP3, which is why HELLO
  * must answer with a map. Data can arrive split or several commands at
  * once (pipelining), so bytes are buffered and parsed in a loop: a TCP
- * stream has no message boundaries ([77] shows the same with Bun.listen).
+ * stream has no message boundaries ([100] shows the same with Bun.listen).
  */
 function startToyRedis() {
   type Conn = { buf: Buffer; channels: Set<string> };
@@ -5227,10 +5766,10 @@ function startToyRedis() {
 // would to Redis. It is a teaching toy (no persistence, no eviction, 10
 // commands), not a Redis replacement.
 // Try:
-//   curl localhost:3051/hits
-//   curl 'localhost:3051/square?n=12'     # twice: cached:false then true
-//   curl -X POST 'localhost:3051/profile?name=Alice&plan=pro' && curl localhost:3051/profile
-//   curl -X POST 'localhost:3051/publish?msg=deployed' && curl localhost:3051/events
+//   curl localhost:3067/hits
+//   curl 'localhost:3067/square?n=12'     # twice: cached:false then true
+//   curl -X POST 'localhost:3067/profile?name=Alice&plan=pro' && curl localhost:3067/profile
+//   curl -X POST 'localhost:3067/publish?msg=deployed' && curl localhost:3067/events
 
 const external = Bun.env.BUN_DEMO_REDIS_URL;
 const toy = external ? null : startToyRedis();
@@ -5246,7 +5785,7 @@ await subscriber.subscribe(CHANNEL, (message, channel) => {
 });
 
 const server = Bun.serve({
-  port: 3051,
+  port: 3067,
   routes: {
     "/": () => Response.json({ backend: external ? "external redis (BUN_DEMO_REDIS_URL)" : "in-process toy RESP3 server" }),
     "/hits": async () => Response.json({ hits: await client.incr("bun-demo:hits") }),
@@ -5292,7 +5831,7 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`51 bun_redis ★ → ${server.url}  (${external ? "external" : "toy server"})`);
+console.log(`67 bun_redis ★ → ${server.url}  (${external ? "external" : "toy server"})`);
 // To stop only this example from code, use this sequence:
 //   await server.stop();
 //   subscriber.close();
@@ -5300,7 +5839,81 @@ console.log(`51 bun_redis ★ → ${server.url}  (${external ? "external" : "toy
 //   toy?.stop(true);
 }
 
-// ========== [52] 52_bun_s3.ts ==========
+// ========== [68] 68_redis_bytes.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Intermediate.
+// Needs a real Redis: set BUN_DEMO_REDIS_URL. { buffer: true } returns a
+// Buffer, so bytes that are not UTF-8 survive. (getBuffer() is deprecated.)
+{
+// 68. Bun.redis { buffer: true } — 바이너리 읽기
+// 확인: curl -X POST http://localhost:3068/
+
+  const server = Bun.serve({
+    port: 3068,
+    routes: {
+      "/": {
+        async POST() {
+          const url = Bun.env.BUN_DEMO_REDIS_URL;
+          if (!url) return new Response("Set BUN_DEMO_REDIS_URL to a test Redis server\n", { status: 503 });
+          const redis = new Bun.RedisClient(url, { maxRetries: 0 });
+          const key = `allblue:1.5.0:${crypto.randomUUID()}`;
+          try {
+            await redis.hset(key, "payload", new Uint8Array([0xff, 0x00, 0x61]));
+            await redis.expire(key, 60);
+            const value = await redis.hget(key, "payload", { buffer: true });
+            if (!Buffer.isBuffer(value)) throw new Error("Expected a Buffer");
+            return Response.json({ type: "Buffer", hex: value.toString("hex") });
+          } finally {
+            try {
+              if (redis.connected) await redis.del(key);
+            } finally {
+              redis.close();
+            }
+          }
+        },
+      },
+    },
+  });
+
+console.log(`68 redis_bytes → ${server.url}`);
+}
+
+// ========== [69] 69_redis_increx.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Intermediate.
+// Needs Redis 8.8 or newer: set BUN_DEMO_REDIS_URL. INCREX sets the step,
+// an upper bound and a TTL in one atomic command: a rate limiter without Lua.
+{
+// 69. Redis INCREX — 상한 · 만료가 있는 증가
+// 확인: curl -X POST http://localhost:3069/
+
+  const server = Bun.serve({
+    port: 3069,
+    routes: {
+      "/": {
+        async POST() {
+          const url = Bun.env.BUN_DEMO_REDIS_URL;
+          if (!url) return new Response("Set BUN_DEMO_REDIS_URL to a test Redis server\n", { status: 503 });
+          const redis = new Bun.RedisClient(url, { maxRetries: 0 });
+          const key = `allblue:1.5.0:increx:${crypto.randomUUID()}`;
+          try {
+            const first = await redis.increx(key, "BYINT", 3, "UBOUND", 5, "EX", 60);
+            const capped = await redis.increx(key, "BYINT", 3, "UBOUND", 5, "SATURATE");
+            return Response.json({ first, capped, ttlSeconds: await redis.ttl(key) });
+          } finally {
+            try {
+              if (redis.connected) await redis.del(key);
+            } finally {
+              redis.close();
+            }
+          }
+        },
+      },
+    },
+  });
+
+console.log(`69 redis_increx → ${server.url}`);
+}
+
+// ========== [70] 70_bun_s3.ts ==========
 // ★ IMPORTANT — official bun.com showcase sample "S3".
 {
 // Level: Intermediate. Bun.s3: read, write and presign objects on any
@@ -5331,9 +5944,9 @@ console.log(`51 bun_redis ★ → ${server.url}  (${external ? "external" : "toy
 //   PUT /objects/<key>  and  GET /objects/<key>     -> server-side copy
 //                       (needs BUN_DEMO_S3=1 and a real bucket)
 // Try:
-//   curl 'localhost:3052/presign?key=uploads/avatar.png&method=PUT&type=image/png'
-//   curl -i localhost:3052/download/uploads/avatar.png
-//   curl -X PUT --data-binary @some.png localhost:3052/objects/uploads/x.png   # 503 unless enabled
+//   curl 'localhost:3070/presign?key=uploads/avatar.png&method=PUT&type=image/png'
+//   curl -i localhost:3070/download/uploads/avatar.png
+//   curl -X PUT --data-binary @some.png localhost:3070/objects/uploads/x.png   # 503 unless enabled
 
 const { S3Client } = await import("bun");
 
@@ -5382,7 +5995,7 @@ const needLive = () => {
 };
 
 const server = Bun.serve({
-  port: 3052,
+  port: 3070,
   routes: {
     "/": () => Response.json({ live }),
     "/presign": (req) => {
@@ -5421,14 +6034,14 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`52 bun_s3 ★ → ${server.url}  (${live ? "live bucket" : "presign only"})`);
+console.log(`70 bun_s3 ★ → ${server.url}  (${live ? "live bucket" : "presign only"})`);
 }
 
-// ========== [53] 53_bun_shell.ts ==========
+// ========== [71] 71_bun_shell.ts ==========
 // ★ IMPORTANT — official bun.com showcase sample "Shell".
 {
 // Level: Intermediate. Bun.$ as a scripting language: the features a
-// build or deploy script uses. [46] covers the safety side (interpolation
+// build or deploy script uses. [55] covers the safety side (interpolation
 // cannot inject, .nothrow()) and Bun.spawn; this one is about scripting.
 //
 // The official sample:
@@ -5460,7 +6073,7 @@ console.log(`52 bun_s3 ★ → ${server.url}  (${live ? "live bucket" : "presign
 // shell and behave the same on every OS; gzip and git are real programs
 // from PATH (the gzip step is skipped if gzip is missing).
 // Try:
-//   curl localhost:3053/script
+//   curl localhost:3071/script
 
 const { $ } = await import("bun");
 const { tmpdir } = await import("node:os");
@@ -5497,7 +6110,7 @@ function errorResponse(err: unknown): Response {
 const WORK = `${tmpdir()}/bun-all-ts-shell`;
 
 const server = Bun.serve({
-  port: 3053,
+  port: 3071,
   routes: {
     "/script": async (req, srv) => {
       srv.timeout(req, 30);
@@ -5552,10 +6165,10 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`53 bun_shell ★ → ${server.url}script`);
+console.log(`71 bun_shell ★ → ${server.url}script`);
 }
 
-// ========== [54] 54_fetch_extras.ts ==========
+// ========== [72] 72_fetch_extras.ts ==========
 {
 
 /**
@@ -5583,12 +6196,12 @@ function errorResponse(err: unknown): Response {
   return Response.json({ error: "Internal Server Error" }, { status: 500 });
 }
 
-// UPDATED: embedded development certificate for [62] and [64].
+// UPDATED: embedded development certificate for [81] and [84].
 // It is a self-signed cert for CN=localhost (SAN localhost, 127.0.0.1),
 // valid until 2027-11-17. Its private key is public on purpose: it is a
 // throwaway for local testing, NEVER use it for a real host. ensureDevCert()
 // writes it to _certs/ only if the files are missing, so if you regenerate
-// the pair with the openssl command shown in [62], yours are used instead.
+// the pair with the openssl command shown in [81], yours are used instead.
 // (Bun has no built-in X.509 generator, which is why it is embedded and
 // not created at run time.)
 const DEV_TLS_KEY = `-----BEGIN PRIVATE KEY-----
@@ -5642,8 +6255,8 @@ DjLMcWZMmUNXcIew5dkGwpaBlcoss/KPfJd1y18W4Xp+uKL/3GBF/yPS7FnP9tGD
 -----END CERTIFICATE-----
 `;
 
-// Level: Intermediate. fetch() options that only Bun has. [59] uses fetch
-// as a reverse proxy and [78] covers timeouts, retries and streaming; this
+// Level: Intermediate. fetch() options that only Bun has. [78] uses fetch
+// as a reverse proxy and [101] covers timeouts, retries and streaming; this
 // one shows the transport options from bun.com's "HTTP/2, proxies, unix
 // sockets" line:
 //   unix: path        talk HTTP over a unix domain socket instead of TCP
@@ -5660,12 +6273,12 @@ DjLMcWZMmUNXcIew5dkGwpaBlcoss/KPfJd1y18W4Xp+uKL/3GBF/yPS7FnP9tGD
 //                     tls: { rejectUnauthorized: false } turns ALL checking
 //                     off and must never ship.
 //   decompress: false keep the body compressed (Bun otherwise decodes gzip,
-//                     br, zstd, deflate for you, see [16]).
+//                     br, zstd, deflate for you, see [17]).
 //   verbose: true     print request/response headers to stdout (debugging).
 // A tiny forward proxy is started on a random port to make the proxy step
 // observable: it records the request line it received.
 // Try:
-//   curl localhost:3054/report
+//   curl localhost:3072/report
 
 const { mkdtemp, rm } = await import("node:fs/promises");
 const { tmpdir } = await import("node:os");
@@ -5759,21 +6372,53 @@ async function transportReport() {
     return report;
   } finally {
     await Promise.allSettled(fixtures.map((fixture) => fixture.stop(true)));
-    await rm(socketDirectory, { recursive: true, force: true });
+    // Windows may still hold the socket file for a moment; it is in the temp dir.
+    await rm(socketDirectory, { recursive: true, force: true }).catch(() => {});
   }
 }
 
 const server = Bun.serve({
-  port: 3054,
+  port: 3072,
   routes: { "/report": async () => Response.json(await transportReport()) },
   fetch: () => Response.json({ error: "Not Found" }, { status: 404 }),
   error: errorResponse,
 });
 
-console.log(`54 fetch_extras → ${server.url}report`);
+console.log(`72 fetch_extras → ${server.url}report`);
 }
 
-// ========== [55] 55_bun_secrets.ts ==========
+// ========== [73] 73_fetch_session.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Intermediate.
+// A session is a private pool: pass { session } to fetch() and its sockets
+// are not shared with other requests. close() releases them all at once,
+// which suits a job or a tenant. (Added in 1.4.3.)
+{
+// 73. Bun.FetchSession — fetch 전용 연결 풀
+// 확인: curl http://localhost:3073/
+
+  const server = Bun.serve({
+    port: 3073,
+    async fetch() {
+      const upstream = Bun.serve({ port: 0, fetch: (req, srv) => Response.json(srv.requestIP(req)?.port) });
+      const session = new Bun.FetchSession();
+      try {
+        const ask = async (options: RequestInit & { session?: unknown }) =>
+          (await fetch(upstream.url, options)).json();
+        const shared = await ask({});
+        const first = await ask({ session });
+        const second = await ask({ session });
+        return Response.json({ reusedInSession: first === second, separateFromShared: first !== shared });
+      } finally {
+        session.close();
+        upstream.stop(true);
+      }
+    },
+  });
+
+console.log(`73 fetch_session → ${server.url}`);
+}
+
+// ========== [74] 74_bun_secrets.ts ==========
 {
 // Level: Intermediate. Bun.secrets: store credentials in the OS keychain
 // instead of plain-text dotfiles.
@@ -5795,9 +6440,9 @@ console.log(`54 fetch_extras → ${server.url}report`);
 // whether it exists and its length.
 // Try:
 //   BUN_DEMO_SECRETS=1 bun allblue.ts
-//   curl -X PUT localhost:3055/secret -H 'Content-Type: application/json' -d '{"value":"ghp_example"}'
-//   curl localhost:3055/secret
-//   curl -X DELETE localhost:3055/secret
+//   curl -X PUT localhost:3074/secret -H 'Content-Type: application/json' -d '{"value":"ghp_example"}'
+//   curl localhost:3074/secret
+//   curl -X DELETE localhost:3074/secret
 
 const { secrets } = await import("bun");
 
@@ -5833,7 +6478,7 @@ function errorResponse(err: unknown): Response {
  *       stream is read chunk by chunk and abandoned as soon as it is too big,
  *       so a 1 GB body costs `limit` bytes of memory, not 1 GB),
  *   400 if it is not valid JSON.
- * Compare with `await req.json()` in [05]/[30], which does none of this.
+ * Compare with `await req.json()` in [05]/[37], which does none of this.
  */
 async function readJsonCapped(req: Request, limit = 64 * 1024): Promise<unknown> {
   if (!(req.headers.get("content-type") ?? "").includes("application/json")) {
@@ -5864,7 +6509,7 @@ const needEnabled = () => {
 };
 
 const server = Bun.serve({
-  port: 3055,
+  port: 3074,
   routes: {
     "/": () => Response.json({ enabled, service: ID.service, name: ID.name }),
     "/secret": {
@@ -5890,17 +6535,17 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`55 bun_secrets → ${server.url}  (${enabled ? "keychain enabled" : "disabled"})`);
+console.log(`74 bun_secrets → ${server.url}  (${enabled ? "keychain enabled" : "disabled"})`);
 }
 
-// ========== [56] 56_rsa_signatures.ts ==========
+// ========== [75] 75_rsa_signatures.ts ==========
 // NEW in Bun 1.4.5 edition.
 {
 // Level: Intermediate. Digital signatures with node:crypto, including the
 // hashes Bun 1.4.5 fixed.
 // A signature proves who produced some bytes and that nobody changed them:
 // sign with the PRIVATE key, anyone checks it with the PUBLIC key. An HMAC
-// (the HS256 JWT in [67]) needs the same secret on both sides; a signature
+// (the HS256 JWT in [88]) needs the same secret on both sides; a signature
 // does not, so the public key can be published (GET /public-key).
 // node:crypto (Node's API, built into Bun):
 //   generateKeyPairSync("rsa", { modulusLength: 2048 })  -> { publicKey, privateKey }
@@ -5919,14 +6564,14 @@ console.log(`55 bun_secrets → ${server.url}  (${enabled ? "keychain enabled" :
 // PSS mixes in a random salt: two signatures differ, both verify. Prefer
 // PSS for new designs, PKCS#1 v1.5 when a format requires it (JWT RS256).
 // The key pair is made at start-up and lives only in memory. A real app
-// loads its private key from a secret store ([55] Bun.secrets, or the
+// loads its private key from a secret store ([74] Bun.secrets, or the
 // environment), never from git.
 // Try:
-//   curl localhost:3056/algorithms
-//   curl localhost:3056/public-key
-//   curl -X POST 'localhost:3056/sign?alg=sha3-256' --data-binary 'hello'
-//   curl -X POST 'localhost:3056/sign?alg=sha3-256&pss=1' --data-binary 'hello'
-//   curl -X POST localhost:3056/verify -H 'Content-Type: application/json' \
+//   curl localhost:3075/algorithms
+//   curl localhost:3075/public-key
+//   curl -X POST 'localhost:3075/sign?alg=sha3-256' --data-binary 'hello'
+//   curl -X POST 'localhost:3075/sign?alg=sha3-256&pss=1' --data-binary 'hello'
+//   curl -X POST localhost:3075/verify -H 'Content-Type: application/json' \
 //     -d '{"alg":"sha3-256","data":"hello","signature":"<signature from /sign>"}'
 
 /**
@@ -5961,7 +6606,7 @@ function errorResponse(err: unknown): Response {
  *       stream is read chunk by chunk and abandoned as soon as it is too big,
  *       so a 1 GB body costs `limit` bytes of memory, not 1 GB),
  *   400 if it is not valid JSON.
- * Compare with `await req.json()` in [05]/[30], which does none of this.
+ * Compare with `await req.json()` in [05]/[37], which does none of this.
  */
 async function readJsonCapped(req: Request, limit = 64 * 1024): Promise<unknown> {
   if (!(req.headers.get("content-type") ?? "").includes("application/json")) {
@@ -6004,7 +6649,7 @@ const withPadding = <K>(key: K, pss: boolean) =>
   pss ? { key, padding: nodeCrypto.constants.RSA_PKCS1_PSS_PADDING, saltLength: nodeCrypto.constants.RSA_PSS_SALTLEN_DIGEST } : key;
 
 const server = Bun.serve({
-  port: 3056,
+  port: 3075,
   routes: {
     "/algorithms": () => {
       const probe = Buffer.from("probe");
@@ -6052,25 +6697,25 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`56 rsa_signatures → ${server.url}algorithms`);
+console.log(`75 rsa_signatures → ${server.url}algorithms`);
 }
 
 // ============================================================================
-// ADVANCED [57]-[81]
+// ADVANCED [76]-[107]
 // ============================================================================
 
-// ========== [57] 57_reload.ts ==========
+// ========== [76] 76_reload.ts ==========
 // Level: Advanced. Hot-swapping handlers with server.reload().
 // reload() replaces routes/fetch/error while keeping the port and the open
 // connections. Pass the complete set of handlers: it is a replacement, not
 // a merge. Values on globalThis survive `bun --hot` module re-evaluation.
 {
-// 57. server.reload — 포트 유지한 채 핸들러 교체
-// 실행: bun 57_reload.ts
+// 76. server.reload — 포트 유지한 채 핸들러 교체
+// 실행: bun 76_reload.ts
 // 확인:
-//   curl http://localhost:3057/api/version   # v1
+//   curl http://localhost:3076/api/version   # v1
 //   # 3초 후 자동 reload
-//   curl http://localhost:3057/api/version   # v2
+//   curl http://localhost:3076/api/version   # v2
 //
 // bun --hot 과 병행 시: globalThis 상태는 프로세스에 남음
 
@@ -6079,7 +6724,7 @@ const g = globalThis as typeof globalThis & { __reloadCount?: number };
 g.__reloadCount ??= 0;
 
 const server = Bun.serve({
-  port: 3057,
+  port: 3076,
   routes: {
     "/api/version": () =>
       Response.json({
@@ -6094,7 +6739,7 @@ const server = Bun.serve({
   },
 });
 
-console.log(`57 reload → ${server.url} (v1)`);
+console.log(`76 reload → ${server.url} (v1)`);
 
 setTimeout(() => {
   g.__reloadCount = (g.__reloadCount ?? 0) + 1;
@@ -6116,7 +6761,7 @@ setTimeout(() => {
 }, 3000);
 }
 
-// ========== [58] 58_unix.ts ==========
+// ========== [77] 77_unix.ts ==========
 // Level: Advanced. Unix domain socket.
 // No TCP port: clients connect through a file. Faster than loopback TCP
 // and protected by file permissions; typical behind nginx on one machine.
@@ -6130,8 +6775,8 @@ const { tmpdir } = await import("node:os");
 const socketName = `allblue-58-${process.pid}.sock`;
 const UNIX_SOCK = process.platform === "win32" ? `${tmpdir()}\\${socketName}` : `/tmp/${socketName}`;
 
-// 58. Unix domain socket — 리버스 프록시 뒤 로컬 통신
-// 실행: bun --hot 58_unix.ts
+// 77. Unix domain socket — 리버스 프록시 뒤 로컬 통신
+// 실행: bun --hot 77_unix.ts
 // 확인:
 //   curl --unix-socket <socket path printed below> http://localhost/
 //   (macOS/Linux curl 지원)
@@ -6161,12 +6806,12 @@ const server = Bun.serve({
   },
 });
 
-console.log(`58 unix → unix:${sock}`);
+console.log(`77 unix → unix:${sock}`);
 // server.url 은 unix 모드에서 의미가 다를 수 있음
 void server;
 }
 
-// ========== [59] 59_proxy.ts ==========
+// ========== [78] 78_proxy.ts ==========
 // Level: Advanced. Reverse proxy with fetch().
 // Only the path and query are forwarded and the upstream host is fixed, so
 // a client cannot make the server call arbitrary hosts (no SSRF). Request
@@ -6175,11 +6820,11 @@ void server;
 // Content-Length, so copying that header is safe.
 // Needs internet access for /proxy/*; /local works offline.
 {
-// 59. 리버스 프록시 — fetch 결과를 그대로 전달
-// 실행: bun --hot 59_proxy.ts
+// 78. 리버스 프록시 — fetch 결과를 그대로 전달
+// 실행: bun --hot 78_proxy.ts
 // 확인:
-//   curl -i http://localhost:3059/proxy/get
-//   curl -i http://localhost:3059/proxy/status/418
+//   curl -i http://localhost:3078/proxy/get
+//   curl -i http://localhost:3078/proxy/status/418
 //
 // 업스트림: https://httpbin.org  (네트워크 필요)
 // 오프라인 테스트용 /local 도 제공
@@ -6187,7 +6832,7 @@ void server;
 const UPSTREAM = "https://httpbin.org";
 
 const server = Bun.serve({
-  port: 3059,
+  port: 3078,
   routes: {
     "/": () =>
       new Response(
@@ -6247,23 +6892,23 @@ const server = Bun.serve({
   },
 });
 
-console.log(`59 proxy → ${server.url}`);
+console.log(`78 proxy → ${server.url}`);
 }
 
-// ========== [60] 60_timeout.ts ==========
+// ========== [79] 79_timeout.ts ==========
 // Level: Advanced. idleTimeout and server.timeout().
 {
-// 60. idleTimeout · server.timeout — 요청별 타임아웃 제어
-// 실행: bun --hot 60_timeout.ts
+// 79. idleTimeout · server.timeout — 요청별 타임아웃 제어
+// 실행: bun --hot 79_timeout.ts
 // 확인:
-//   curl -m 5 http://localhost:3060/fast          # 즉시
-//   curl -m 5 http://localhost:3060/slow-ok       # timeout(req,0) → 완료
-//   curl -m 5 http://localhost:3060/slow-default  # 기본 idle 에 걸릴 수 있음
+//   curl -m 5 http://localhost:3079/fast          # 즉시
+//   curl -m 5 http://localhost:3079/slow-ok       # timeout(req,0) → 완료
+//   curl -m 5 http://localhost:3079/slow-default  # 기본 idle 에 걸릴 수 있음
 //
 // 서버 기본 idleTimeout 을 2초로 낮춰 차이를 보기 쉽게 함
 
 const server = Bun.serve({
-  port: 3060,
+  port: 3079,
   idleTimeout: 2, // 초 (HTTP 유휴). 기본은 10, 최대 255, 0=비활성
   routes: {
     "/": () =>
@@ -6301,29 +6946,29 @@ const server = Bun.serve({
   },
 });
 
-console.log(`60 timeout → ${server.url} (idleTimeout=2s)`);
+console.log(`79 timeout → ${server.url} (idleTimeout=2s)`);
 }
 
-// ========== [61] 61_export_default.ts ==========
+// ========== [80] 80_export_default.ts ==========
 // Level: Advanced. Route priority.
 // Bun matches: exact path > :param > /prefix/* > /*, independent of the
 // order in the object. With a "/*" route, fetch() is effectively
 // unreachable for normal requests.
 {
-// 61. export default · 와일드카드 라우트 · 우선순위
-// 실행: bun 61_export_default.ts
-//   (또는: bun --hot 61_export_default.ts)
+// 80. export default · 와일드카드 라우트 · 우선순위
+// 실행: bun 80_export_default.ts
+//   (또는: bun --hot 80_export_default.ts)
 // 확인:
-//   curl http://localhost:3061/
-//   curl http://localhost:3061/api/users/me     # exact 우선
-//   curl http://localhost:3061/api/users/42     # :id
-//   curl http://localhost:3061/api/other        # /api/*
-//   curl http://localhost:3061/anything         # /*
+//   curl http://localhost:3080/
+//   curl http://localhost:3080/api/users/me     # exact 우선
+//   curl http://localhost:3080/api/users/42     # :id
+//   curl http://localhost:3080/api/other        # /api/*
+//   curl http://localhost:3080/anything         # /*
 
 // 맨 끝의 satisfies: 옵션 타입은 검사하되 추론된 타입은 그대로 둔다
 
 const server = Bun.serve({
-  port: 3061,
+  port: 3080,
   routes: {
     "/": () =>
       Response.json({
@@ -6356,32 +7001,32 @@ const server = Bun.serve({
   },
 } satisfies import("bun").Serve.Options<undefined>);
 
-console.log(`61 export_default → ${server.url}`);
+console.log(`80 export_default → ${server.url}`);
 }
 
-// ========== [62] 62_tls.ts ==========
+// ========== [81] 81_tls.ts ==========
 // Level: Advanced. HTTPS.
 // tls.key / tls.cert accept a BunFile, a string or a Buffer. The private key
 // must never be committed to git. Since 1.4.4, client certificates (mTLS)
 // are requested only with requestCert: true; `ca` alone no longer does it.
 {
-// 62. TLS / HTTPS — 자체 서명 인증서
-// 실행: bun --hot 62_tls.ts
+// 81. TLS / HTTPS — 자체 서명 인증서
+// 실행: bun --hot 81_tls.ts
 // 확인:
-//   curl -k https://localhost:3062/
-//   브라우저: https://localhost:3062/  (경고 무시 — 개발용 인증서)
+//   curl -k https://localhost:3081/
+//   브라우저: https://localhost:3081/  (경고 무시 — 개발용 인증서)
 //
-// 인증서: ./_allblue_example_data/62_tls/_certs/{key,cert}.pem
+// 인증서: ./_allblue_example_data/81_tls/_certs/{key,cert}.pem
 // 재발급: openssl req -x509 -newkey rsa:2048 -nodes \
-//   -keyout _allblue_example_data/62_tls/_certs/key.pem \
-//   -out _allblue_example_data/62_tls/_certs/cert.pem -days 365 \
+//   -keyout _allblue_example_data/81_tls/_certs/key.pem \
+//   -out _allblue_example_data/81_tls/_certs/cert.pem -days 365 \
 //   -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 
 // Give this example a separate directory for its files. A compiled binary
 // writes under cwd because /$bunfs/root and ~BUN are read-only.
 const compiled = import.meta.dir.startsWith("/$bunfs") || import.meta.dir.includes("~BUN");
 const scriptDirectory = compiled ? process.cwd() : import.meta.dir;
-const BASE_DIR = `${scriptDirectory}/_allblue_example_data/62_tls`;
+const BASE_DIR = `${scriptDirectory}/_allblue_example_data/81_tls`;
 
 // Create missing fixture files without replacing an edited copy. Bun.write()
 // creates the missing parent directories, and Bun.file().exists() does a stat.
@@ -6389,12 +7034,12 @@ async function writeIfMissing(path: string, content: string) {
   if (!(await Bun.file(path).exists())) await Bun.write(path, content);
 }
 
-// UPDATED: embedded development certificate for [62] and [64].
+// UPDATED: embedded development certificate for [81] and [84].
 // It is a self-signed cert for CN=localhost (SAN localhost, 127.0.0.1),
 // valid until 2027-11-17. Its private key is public on purpose: it is a
 // throwaway for local testing, NEVER use it for a real host. ensureDevCert()
 // writes it to _certs/ only if the files are missing, so if you regenerate
-// the pair with the openssl command shown in [62], yours are used instead.
+// the pair with the openssl command shown in [81], yours are used instead.
 // (Bun has no built-in X.509 generator, which is why it is embedded and
 // not created at run time.)
 const DEV_TLS_KEY = `-----BEGIN PRIVATE KEY-----
@@ -6457,7 +7102,7 @@ const CERT_DIR = `${BASE_DIR}/_certs`;
 await ensureDevCert(CERT_DIR); // UPDATED: creates _certs/*.pem if missing
 
 const server = Bun.serve({
-  port: 3062,
+  port: 3081,
   tls: {
     // 경로 문자열이 아니라 BunFile / 내용
     key: Bun.file(`${CERT_DIR}/key.pem`),
@@ -6468,7 +7113,7 @@ const server = Bun.serve({
       Response.json({
         ok: true,
         protocol: "https",
-        tip: "curl -k https://localhost:3062/",
+        tip: "curl -k https://localhost:3081/",
       }),
     "/whoami": (req, srv) =>
       Response.json({
@@ -6481,10 +7126,10 @@ const server = Bun.serve({
   },
 });
 
-console.log(`62 tls → ${server.url}  (curl -k ${server.url})`);
+console.log(`81 tls → ${server.url}  (curl -k ${server.url})`);
 }
 
-// ========== [63] 63_tls_cert_errors.ts ==========
+// ========== [82] 82_tls_cert_errors.ts ==========
 // NEW in Bun 1.4.5 edition.
 {
 // Level: Advanced. Why did the TLS handshake fail?
@@ -6512,18 +7157,18 @@ console.log(`62 tls → ${server.url}  (curl -k ${server.url})`);
 //     re-issue it.
 //   - allowPartialTrustChain together with crl now needs the chain to end
 //     at a self-issued certificate, as in Node.js.
-//   - BoringSSL, lsquic (HTTP/3, [64]) and c-ares (DNS) were updated.
+//   - BoringSSL, lsquic (HTTP/3, [84]) and c-ares (DNS) were updated.
 // This example starts two throwaway HTTPS servers on random ports, bound
 // to 127.0.0.1: one with an EXPIRED certificate (embedded below; it was
 // valid for one day in January 2020) and one with the dev certificate of
-// [62]. GET /check connects to them six ways and reports what each client
+// [81]. GET /check connects to them six ways and reports what each client
 // saw. With rejectUnauthorized: false the connection succeeds, and
 // node:tls still says WHY it is untrusted in socket.authorizationError:
 // fine for a diagnostic tool like this one, wrong for anything else.
 // GET /certs reads both certificates with node:crypto's X509Certificate.
 // Try:
-//   curl localhost:3063/check
-//   curl localhost:3063/certs
+//   curl localhost:3082/check
+//   curl localhost:3082/certs
 
 // An EC P-256 pair made for this example with
 //   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
@@ -6556,12 +7201,12 @@ function errorResponse(err: unknown): Response {
   return Response.json({ error: "Internal Server Error" }, { status: 500 });
 }
 
-// UPDATED: embedded development certificate for [62] and [64].
+// UPDATED: embedded development certificate for [81] and [84].
 // It is a self-signed cert for CN=localhost (SAN localhost, 127.0.0.1),
 // valid until 2027-11-17. Its private key is public on purpose: it is a
 // throwaway for local testing, NEVER use it for a real host. ensureDevCert()
 // writes it to _certs/ only if the files are missing, so if you regenerate
-// the pair with the openssl command shown in [62], yours are used instead.
+// the pair with the openssl command shown in [81], yours are used instead.
 // (Bun has no built-in X.509 generator, which is why it is embedded and
 // not created at run time.)
 const DEV_TLS_KEY = `-----BEGIN PRIVATE KEY-----
@@ -6691,7 +7336,7 @@ const describeCert = (pem: string) => {
 };
 
 const server = Bun.serve({
-  port: 3063,
+  port: 3082,
   routes: {
     "/check": async () => {
       const cases = {
@@ -6713,22 +7358,113 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`63 tls_cert_errors → ${server.url}check  (expired cert on :${expired.port}, self-signed on :${selfSigned.port})`);
+console.log(`82 tls_cert_errors → ${server.url}check  (expired cert on :${expired.port}, self-signed on :${selfSigned.port})`);
 // To stop only this example from code, use this sequence:
 //   await Promise.all([expired.stop(), selfSigned.stop()]);
 //   return server.stop();
 }
 
-// ========== [64] 64_http3.ts ==========
+// ========== [83] 83_http2.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Advanced.
+// With tls, http2: true serves HTTP/2 and HTTP/1.1 on one port; the client
+// chooses during the TLS handshake (ALPN). Added in 1.4.1. The certificate is
+// the public throwaway test pair for localhost: never use it for a real host.
+{
+// 83. HTTP/2 — Bun.serve({ http2: true })
+// 확인: curl -k https://localhost:3083/
+//   curl -k https://localhost:3083/check
+
+const DEV_TLS_KEY = `-----BEGIN PRIVATE KEY-----
+MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQCy071/bSju8xMX
+CNEwhrtyPGuxwNnhsWDx+J0vdWjZLOO0o79a85NBlOlXT7lOMEyHQNQhxj985RjC
+9qH+K4j+FoBBqeZ3mC6upe7PHzuMfxZ7fkZ57aTS6TXJohy/J7bj/dV62SD3gFsr
+J1qmDafHTW1B2Br6X+7IWQhfEphqWJu2lpK1peieVK38oH9y4Kk9jCzFqxJt/5Pg
+i6TRDsJPOYm8U99aIcEkPuWo/BHG6gexIhjLHGdPFuh74mX9ydBhSUR80fl5R/rT
+vrlhwNE9Agsa69wQ6f2gQD4SqR+TjMljzBhFwSVKBRkS6intnnGNA/kAnze4X59o
+NrNdRjw9AgMBAAECggEAHIE45wtw52nSpKzQn4ISdfqglgRuFpYuJFPjRlHaRSft
+IfmqAmbqFZ2Vdkfse0SipjqUtc+ChjeEc2tZ1gh9fTb7+buJ041r/4XOo7BQTyxg
+2o190Wiqib4Hx1yyZVwAwKXQ9hSPNzR8E8xhnC94C4JRhJncbwWEq+XZOkJeDjFO
+JuBPuOTcFT+uPOCEDYssOh98j6XqCYdKBLLYSlTOfsNSmpgcIBx0HaNIo/WYkSGM
+qUlSYXy7pDor/5asPi1TaLWiZscyl2GK5DyBurSaoi4zfHW3qRmEg+ecvddYoETG
+vqGqCZHnmyVroyGzj+ob8i6i6wDCpesm7DFi9N1p9wKBgQDpDVoDFou6VrgvDidt
+SLORGzJ3fw8wKRggXQDlnRVdn5ZuruAzPZVdOtd7jYjuehhqdUNdx4Q36BTT8YkA
+oEtnriBM2xCdCCLTe5kC6oO2SY0pUdRDr3o4aKV2y9KeEtSzC5oz9nNrGD/nYSfq
++gwR6yvO+OnLVZTA40BALkLfdwKBgQDEb4OWtf0a7gL3m+gYpSQLhMj45XTK5Fr+
+uCvsAfF1Kh8lJqadURyHJht59N8u8nBB90p6frJXizt3orQrbMV/jPd2fQTHoOQ0
+46MMcHFB8e3Tiy98RuR22XmCGRI3EEbL7DAP4Bj/re2olUMw1VCtSLPU9GsRrFn/
+05tFu0A26wKBgB2RhxkbNDE5LXcy6YexEK9ZbwbARTIMFLaOdj2rt3lAdTqnz2RQ
+7PF+NLbFV1lCfnSLWje8x6a8OGBHpeVBcS+/ZPO7W5lA3gJNDTXUgU+Qd2uFqVPJ
+IM2lYVD4PUm3A+uPjkoHe89brUfzCLiEbyGa390LscYNnqj2bEF4XR2zAoGAEoeK
+XB8SnwWwlfbI7/oz6jo+UuwiFjlwM/LfgcW1Jx4wDesVcGWEUWNQ2DI3E1CfMjnH
+dsKYxBVIKMLaR/ZcsulzNmQYnVQZ8rs+WCALLvNJQdkxQ4HUbzmYcqM2yqboZrgC
+2JyE/ylC79IUonicwZvICuB7cRFW9ADb9rnxFr0CgYB/Ljfz21ysTe8NAYbdysAF
+8Ry6EE0dfoFeY5vK3zH5yzl6ki3IRxvrJ/MLovz9Gb3SwQ9NMY1oOL+BX/sqbz/s
++44j6PNiDxKkXspFT78zLrHil2A4gRQKr0hGENm0w/3EmAd850S9DqPBp03fs2+C
+YV+sSmx1MlybXeqb/RdK+A==
+-----END PRIVATE KEY-----
+`;
+
+const DEV_TLS_CERT = `-----BEGIN CERTIFICATE-----
+MIIDJTCCAg2gAwIBAgIUR71oiAgPzmRdlZfRGD6FTxxxXvswDQYJKoZIhvcNAQEL
+BQAwFDESMBAGA1UEAwwJbG9jYWxob3N0MB4XDTI2MTExNzE4MTAwMVoXDTI3MTEx
+NzE4MTAwMVowFDESMBAGA1UEAwwJbG9jYWxob3N0MIIBIjANBgkqhkiG9w0BAQEF
+AAOCAQ8AMIIBCgKCAQEAstO9f20o7vMTFwjRMIa7cjxrscDZ4bFg8fidL3Vo2Szj
+tKO/WvOTQZTpV0+5TjBMh0DUIcY/fOUYwvah/iuI/haAQanmd5gurqXuzx87jH8W
+e35Gee2k0uk1yaIcvye24/3Vetkg94BbKydapg2nx01tQdga+l/uyFkIXxKYalib
+tpaStaXonlSt/KB/cuCpPYwsxasSbf+T4Iuk0Q7CTzmJvFPfWiHBJD7lqPwRxuoH
+sSIYyxxnTxboe+Jl/cnQYUlEfNH5eUf60765YcDRPQILGuvcEOn9oEA+Eqkfk4zJ
+Y8wYRcElSgUZEuop7Z5xjQP5AJ83uF+faDazXUY8PQIDAQABo28wbTAdBgNVHQ4E
+FgQUuod3Da40T45eA/RG9Y7/05hkAfwwHwYDVR0jBBgwFoAUuod3Da40T45eA/RG
+9Y7/05hkAfwwDwYDVR0TAQH/BAUwAwEB/zAaBgNVHREEEzARgglsb2NhbGhvc3SH
+BH8AAAEwDQYJKoZIhvcNAQELBQADggEBABQM+TyI3hgdAHJzdlzOSzc2rfDwei6t
+V9tlun23DVxw9Gaj/1nKY0AvUR19PTUYSK+jOV2ZDnLQkZmgL9LCpfP60qLT4b2Z
+SwQfCo7EGIhTTaZoQpTliixMV2snjHWJdW204zyIK32V9S4VKX7FuPYTg3u1RYkn
+OO+3l14cqrW3ss0yMGGuEtNuUvVSe0L/AcFfKWePyozuOK6ossqRCel9/hdePfSp
+DjLMcWZMmUNXcIew5dkGwpaBlcoss/KPfJd1y18W4Xp+uKL/3GBF/yPS7FnP9tGD
++2PCrlsIZVke4aYNYRa8P3ZVhKJgy1t8trh96OevZ5+CMW/fcQBp0QM=
+-----END CERTIFICATE-----
+`;
+
+  const { connect } = await import("node:http2");
+  const server = Bun.serve({
+    port: 3083,
+    http2: true,
+    tls: { key: DEV_TLS_KEY, cert: DEV_TLS_CERT },
+    routes: {
+      "/": () => Response.json({ ok: true }),
+      "/check": async () => {
+        const session = connect(`https://localhost:${3083}`, { ca: DEV_TLS_CERT });
+        try {
+          const body = await new Promise<string>((resolve, reject) => {
+            session.on("error", reject);
+            const stream = session.request({ ":path": "/" });
+            let text = "";
+            stream.setEncoding("utf8");
+            stream.on("data", (chunk) => (text += chunk));
+            stream.on("end", () => resolve(text));
+            stream.on("error", reject);
+          });
+          return Response.json({ alpn: session.alpnProtocol, body: JSON.parse(body) });
+        } finally {
+          session.close();
+        }
+      },
+    },
+  });
+
+console.log(`83 http2 → ${server.url}`);
+}
+
+// ========== [84] 84_http3.ts ==========
 // Level: Advanced. HTTP/3 (experimental).
 // HTTP/3 runs over QUIC (UDP) on the same port number as the TCP listener.
 // Requires TLS. Most curl builds lack --http3-only; plain HTTPS still works.
 {
-// 64. HTTP/3 (실험적) — TLS 필수, 같은 포트 TCP+UDP
-// 실행: bun --hot 64_http3.ts
+// 84. HTTP/3 (실험적) — TLS 필수, 같은 포트 TCP+UDP
+// 실행: bun --hot 84_http3.ts
 // 확인:
-//   curl -k --http3-only https://localhost:3064/     # curl 이 HTTP/3 지원할 때
-//   curl -k https://localhost:3064/                  # HTTP/1.1 로도 응답 (http1 기본 on)
+//   curl -k --http3-only https://localhost:3084/     # curl 이 HTTP/3 지원할 때
+//   curl -k https://localhost:3084/                  # HTTP/1.1 로도 응답 (http1 기본 on)
 //
 // 주의: Unix 소켓과 함께 쓸 수 없음 (QUIC=UDP)
 
@@ -6736,7 +7472,7 @@ console.log(`63 tls_cert_errors → ${server.url}check  (expired cert on :${expi
 // writes under cwd because /$bunfs/root and ~BUN are read-only.
 const compiled = import.meta.dir.startsWith("/$bunfs") || import.meta.dir.includes("~BUN");
 const scriptDirectory = compiled ? process.cwd() : import.meta.dir;
-const BASE_DIR = `${scriptDirectory}/_allblue_example_data/64_http3`;
+const BASE_DIR = `${scriptDirectory}/_allblue_example_data/84_http3`;
 
 // Create missing fixture files without replacing an edited copy. Bun.write()
 // creates the missing parent directories, and Bun.file().exists() does a stat.
@@ -6744,12 +7480,12 @@ async function writeIfMissing(path: string, content: string) {
   if (!(await Bun.file(path).exists())) await Bun.write(path, content);
 }
 
-// UPDATED: embedded development certificate for [62] and [64].
+// UPDATED: embedded development certificate for [81] and [84].
 // It is a self-signed cert for CN=localhost (SAN localhost, 127.0.0.1),
 // valid until 2027-11-17. Its private key is public on purpose: it is a
 // throwaway for local testing, NEVER use it for a real host. ensureDevCert()
 // writes it to _certs/ only if the files are missing, so if you regenerate
-// the pair with the openssl command shown in [62], yours are used instead.
+// the pair with the openssl command shown in [81], yours are used instead.
 // (Bun has no built-in X.509 generator, which is why it is embedded and
 // not created at run time.)
 const DEV_TLS_KEY = `-----BEGIN PRIVATE KEY-----
@@ -6812,7 +7548,7 @@ const CERT_DIR = `${BASE_DIR}/_certs`;
 await ensureDevCert(CERT_DIR); // UPDATED: creates _certs/*.pem if missing
 
 const server = Bun.serve({
-  port: 3064,
+  port: 3084,
   tls: {
     key: Bun.file(`${CERT_DIR}/key.pem`),
     cert: Bun.file(`${CERT_DIR}/cert.pem`),
@@ -6833,21 +7569,21 @@ const server = Bun.serve({
   },
 });
 
-console.log(`64 http3 → ${server.url}`);
+console.log(`84 http3 → ${server.url}`);
 console.log("  try: curl -k --http3-only " + server.url);
 }
 
-// ========== [65] 65_html_import.ts ==========
-// ★ IMPORTANT — first step towards the official bun.com sample "Frontend"; full version: [80].
+// ========== [85] 85_html_import.ts ==========
+// ★ IMPORTANT — first step towards the official bun.com sample "Frontend"; full version: [104].
 // Level: Advanced. HTML import (full-stack bundling).
 // `import homepage from "./index.html"` makes Bun bundle the page's
 // <script>/<link> files when the server starts. With development: true you
 // get source maps and browser hot reload; production uses `bun build`.
 {
-// 65. HTML import — 풀스택 번들 + bun --hot 브라우저 HMR
-// 실행: bun --hot 65_html_import.ts
-// 확인: 브라우저 http://localhost:3065/
-//       _allblue_example_data/65_html_import/_html_import/app.ts 를 수정·저장하면 브라우저가 자동 갱신(HMR)
+// 85. HTML import — 풀스택 번들 + bun --hot 브라우저 HMR
+// 실행: bun --hot 85_html_import.ts
+// 확인: 브라우저 http://localhost:3085/
+//       _allblue_example_data/85_html_import/_html_import/app.ts 를 수정·저장하면 브라우저가 자동 갱신(HMR)
 //
 // 인라인 HTML 문자열과 달리, HTML 파일 import 는 Bun 번들러를 탄다.
 
@@ -6866,7 +7602,7 @@ console.log("  try: curl -k --http3-only " + server.url);
 // writes under cwd because /$bunfs/root and ~BUN are read-only.
 const compiled = import.meta.dir.startsWith("/$bunfs") || import.meta.dir.includes("~BUN");
 const scriptDirectory = compiled ? process.cwd() : import.meta.dir;
-const BASE_DIR = `${scriptDirectory}/_allblue_example_data/65_html_import`;
+const BASE_DIR = `${scriptDirectory}/_allblue_example_data/85_html_import`;
 
 // Create missing fixture files without replacing an edited copy. Bun.write()
 // creates the missing parent directories, and Bun.file().exists() does a stat.
@@ -6932,7 +7668,7 @@ console.log("[app.ts] loaded. Save this file to trigger hot module replacement."
 const { default: homepage } = await import(`${PAGE_DIR}/index.html`);
 
 const server = Bun.serve({
-  port: 3065,
+  port: 3085,
   routes: {
     // HTMLBundle을 그대로 라우트에 주면 Bun이 번들링해서 서빙한다
     "/": homepage,
@@ -6944,19 +7680,19 @@ const server = Bun.serve({
   development: true,
 });
 
-console.log(`65 html_import → ${server.url}`);
+console.log(`85 html_import → ${server.url}`);
 console.log("  edit _html_import/app.ts then save → browser HMR");
 }
 
-// ========== [66] 66_ws_advanced.ts ==========
+// ========== [86] 86_ws_advanced.ts ==========
 // Level: Advanced. WebSocket backpressure.
 // ws.send() returns the bytes sent, -1 if queued because the client reads
 // slowly (backpressure), or 0 if dropped. drain() fires when the queue
 // empties. cork() batches several sends into one network write.
 {
-// 66. WebSocket 고급 — perMessageDeflate · 백프레셔 · cork · data
-// 실행: bun --hot 66_ws_advanced.ts
-// 확인: 브라우저 http://localhost:3066/
+// 86. WebSocket 고급 — perMessageDeflate · 백프레셔 · cork · data
+// 실행: bun --hot 86_ws_advanced.ts
+// 확인: 브라우저 http://localhost:3086/
 
 type WsData = { id: string; joinedAt: number };
 
@@ -6989,7 +7725,7 @@ const html = `<!DOCTYPE html>
   </html>`;
 
 const server = Bun.serve({
-  port: 3066,
+  port: 3086,
   routes: {
     "/": () =>
       new Response(html, {
@@ -7039,21 +7775,50 @@ const server = Bun.serve({
   },
 });
 
-console.log(`66 ws_advanced → ${server.url}`);
+console.log(`86 ws_advanced → ${server.url}`);
 }
 
-// ========== [67] 67_jwt.ts ==========
+// ========== [87] 87_ws_pause.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Advanced.
+// ws.pause() stops reading from the socket, so a fast sender is slowed by TCP
+// itself instead of filling your memory; ws.resume() continues. Frames already
+// read may still be delivered. This is the receiving side of the backpressure
+// lesson.
+{
+// 87. WebSocket pause / resume — 수신 흐름 제어
+// 확인: bunx wscat -c ws://localhost:3087   (or new WebSocket in a browser)
+
+  const server = Bun.serve({
+    port: 3087,
+    fetch(req, srv) {
+      if (srv.upgrade(req)) return;
+      return new Response("Connect with a WebSocket; each message is answered 200 ms apart.\n");
+    },
+    websocket: {
+      async message(ws, message) {
+        ws.pause();
+        await Bun.sleep(200); // slow work: a database write, an upstream call
+        ws.send(`done: ${message}`);
+        ws.resume();
+      },
+    },
+  });
+
+console.log(`87 ws_pause → ${server.url}`);
+}
+
+// ========== [88] 88_jwt.ts ==========
 // Level: Advanced. JWT (HS256) with Web Crypto only.
 // A JWT is base64url(header).base64url(payload).base64url(signature).
 // Anyone can READ the payload; the signature only proves it was not
 // changed. Never put secrets in it.
 {
-// 67. JWT (HMAC-SHA256) — Web Crypto만 사용, npm 0
-// 실행: bun --hot 67_jwt.ts
+// 88. JWT (HMAC-SHA256) — Web Crypto만 사용, npm 0
+// 실행: bun --hot 88_jwt.ts
 // 확인:
-//   TOKEN=$(curl -s -X POST http://localhost:3067/login \
+//   TOKEN=$(curl -s -X POST http://localhost:3088/login \
 //     -H 'Content-Type: application/json' -d '{"sub":"ada"}' | bun -e 'console.log((await Bun.stdin.json()).token)')
-//   curl -i http://localhost:3067/secret -H "Authorization: Bearer $TOKEN"
+//   curl -i http://localhost:3088/secret -H "Authorization: Bearer $TOKEN"
 
 const SECRET = "dev-only-change-me";
 
@@ -7139,7 +7904,7 @@ async function verifyJwt(token: string): Promise<Record<string, unknown> | null>
 }
 
 const server = Bun.serve({
-  port: 3067,
+  port: 3088,
   routes: {
     "/": () =>
       new Response("POST /login {sub} → GET /secret (Bearer JWT)\n"),
@@ -7169,27 +7934,27 @@ const server = Bun.serve({
   },
 });
 
-console.log(`67 jwt → ${server.url}`);
+console.log(`88 jwt → ${server.url}`);
 }
 
-// ========== [68] 68_mini_app.ts ==========
+// ========== [89] 89_mini_app.ts ==========
 // Level: Advanced. An Express-style mini framework (included in this block).
 // app.listen() wraps Bun.serve({ fetch }) and matches routes in JavaScript.
 // Native `routes` ([04], [05]) match in C++ and are faster; a wrapper like
 // this trades speed for a familiar API.
 {
-// 68. Express식 미니 프레임워크 — app.get/post + 미들웨어 + :id
-// 실행: bun --hot 68_mini_app.ts
+// 89. Express식 미니 프레임워크 — app.get/post + 미들웨어 + :id
+// 실행: bun --hot 89_mini_app.ts
 // 확인:
-//   curl http://localhost:3068/
-//   curl http://localhost:3068/api/users
-//   curl -X POST http://localhost:3068/api/users \
+//   curl http://localhost:3089/
+//   curl http://localhost:3089/api/users
+//   curl -X POST http://localhost:3089/api/users \
 //     -H 'Content-Type: application/json' -d '{"name":"lin"}'
-//   curl http://localhost:3068/api/users/<id>
+//   curl http://localhost:3089/api/users/<id>
 
 // This example includes its own router, request and response wrappers.
 // _mini/mini.ts — Express식 초소형 라우터 (의존성 0)
-// 고급 예제 [68]에서 사용. 학습용 축소판.
+// 고급 예제 [89]에서 사용. 학습용 축소판.
 
 type Next = (err?: unknown) => void;
 type Handler = (
@@ -7378,11 +8143,11 @@ app.get("/api/users/:id", (req, res) => {
   res.json(user);
 });
 
-const server = app.listen(3068);
-console.log(`68 mini_app → ${server.url}`);
+const server = app.listen(3089);
+console.log(`89 mini_app → ${server.url}`);
 }
 
-// ========== [69] 69_production.ts ==========
+// ========== [90] 90_production.ts ==========
 // Level: Advanced. Everything together: REST + session + SQLite + WS.
 {
 
@@ -7392,16 +8157,16 @@ const { Database } = await import("bun:sqlite");
 // writes under cwd because /$bunfs/root and ~BUN are read-only.
 const compiled = import.meta.dir.startsWith("/$bunfs") || import.meta.dir.includes("~BUN");
 const scriptDirectory = compiled ? process.cwd() : import.meta.dir;
-const BASE_DIR = `${scriptDirectory}/_allblue_example_data/69_production`;
+const BASE_DIR = `${scriptDirectory}/_allblue_example_data/90_production`;
 
-// 69. 실전 통합 — REST + 쿠키세션 + WS pub/sub + metrics
-// 실행: bun --hot 69_production.ts
+// 90. 실전 통합 — REST + 쿠키세션 + WS pub/sub + metrics
+// 실행: bun --hot 90_production.ts
 // 확인:
-//   curl http://localhost:3069/health
-//   curl -c /tmp/p.txt -b /tmp/p.txt -X POST http://localhost:3069/api/login \
+//   curl http://localhost:3090/health
+//   curl -c /tmp/p.txt -b /tmp/p.txt -X POST http://localhost:3090/api/login \
 //     -H 'Content-Type: application/json' -d '{"user":"ada"}'
-//   curl -c /tmp/p.txt -b /tmp/p.txt http://localhost:3069/api/me
-//   브라우저: http://localhost:3069/
+//   curl -c /tmp/p.txt -b /tmp/p.txt http://localhost:3090/api/me
+//   브라우저: http://localhost:3090/
 
 type WsData = { user: string; room: string };
 
@@ -7446,7 +8211,7 @@ const html = `<!DOCTYPE html>
   </body></html>`;
 
 const server = Bun.serve({
-  port: 3069,
+  port: 3090,
   development: false,
   maxRequestBodySize: 1024 * 1024, // 1MB — 초과 시 자동 413
   routes: {
@@ -7551,29 +8316,29 @@ const server = Bun.serve({
 });
 
 // Drain the listener before closing the database so active requests can finish.
-console.log(`69 production → ${server.url}`);
+console.log(`90 production → ${server.url}`);
 // To stop only this example from code, use this sequence:
 //   await server.stop();
 //   db.close();
 }
 
-// ========== [70] 70_hardening.ts ==========
+// ========== [91] 91_hardening.ts ==========
 // Level: Advanced. Hardening switches.
 // development: false disables Bun's HTML error page; maxRequestBodySize is
 // enforced in native code while the body arrives, before any JS runs
 // (the default is 128 MB).
 {
-// 70. maxRequestBodySize · development:false — 프로덕션 하드닝 포인트
-// 실행: bun --hot 70_hardening.ts
+// 91. maxRequestBodySize · development:false — 프로덕션 하드닝 포인트
+// 실행: bun --hot 91_hardening.ts
 // 확인:
-//   curl -i -X POST http://localhost:3070/echo -H 'Content-Type: text/plain' -d 'hi'
+//   curl -i -X POST http://localhost:3091/echo -H 'Content-Type: text/plain' -d 'hi'
 //   # 큰 바디 → 413 (핸들러 도달 전 자동)
 //   dd if=/dev/zero bs=1024 count=20 2>/dev/null | \
-//     curl -i -X POST http://localhost:3070/echo \
+//     curl -i -X POST http://localhost:3091/echo \
 //       -H 'Content-Type: application/octet-stream' --data-binary @-
 
 const server = Bun.serve({
-  port: 3070,
+  port: 3091,
   development: false, // 내장 에러 페이지 비활성 (프로덕션 권장)
   maxRequestBodySize: 8 * 1024, // 8KB — 초과 시 자동 413
   routes: {
@@ -7612,19 +8377,19 @@ const server = Bun.serve({
   },
 });
 
-console.log(`70 hardening → ${server.url}`);
+console.log(`91 hardening → ${server.url}`);
 }
 
-// ========== [71] 71_ws_publish.ts ==========
+// ========== [92] 92_ws_publish.ts ==========
 // Level: Advanced. server.publish vs ws.publish.
 // server.publish -> every subscriber, sender included.
 // ws.publish     -> every subscriber EXCEPT the sending socket (chat style).
 {
-// 71. ws.publish vs server.publish
-// 실행: bun --hot 71_ws_publish.ts
+// 92. ws.publish vs server.publish
+// 실행: bun --hot 92_ws_publish.ts
 // 확인: 브라우저 탭 2개
-//   http://localhost:3071/?user=ada
-//   http://localhost:3071/?user=bob
+//   http://localhost:3092/?user=ada
+//   http://localhost:3092/?user=bob
 //
 // | API | 수신자 |
 // |---|---|
@@ -7676,7 +8441,7 @@ const html = `<!DOCTYPE html>
   </html>`;
 
 const server = Bun.serve({
-  port: 3071,
+  port: 3092,
   routes: {
     "/": () =>
       new Response(html, {
@@ -7725,11 +8490,11 @@ const server = Bun.serve({
   },
 });
 
-console.log(`71 ws_publish → ${server.url}?user=ada`);
+console.log(`92 ws_publish → ${server.url}?user=ada`);
 console.log(`  Open in another tab: ${server.url}?user=bob`);
 }
 
-// ========== [72] 72_jobs_sse.ts ==========
+// ========== [93] 93_jobs_sse.ts ==========
 {
 // Level: Advanced. Background jobs: 202 Accepted + polling + SSE push.
 // Some work is too slow for one request. The asynchronous pattern:
@@ -7747,8 +8512,8 @@ console.log(`  Open in another tab: ${server.url}?user=bob`);
 // SSE cleanup: when the client disconnects, req.signal fires and the
 // listener is removed; otherwise every closed tab leaks one listener.
 // Try:
-//   curl -N localhost:3072/events &
-//   curl -X POST localhost:3072/jobs -H 'Content-Type: application/json' -d '{"rounds":200000}'
+//   curl -N localhost:3093/events &
+//   curl -X POST localhost:3093/jobs -H 'Content-Type: application/json' -d '{"rounds":200000}'
 
 /**
  * An Error that carries an HTTP status and optional machine-readable
@@ -7782,7 +8547,7 @@ function errorResponse(err: unknown): Response {
  *       stream is read chunk by chunk and abandoned as soon as it is too big,
  *       so a 1 GB body costs `limit` bytes of memory, not 1 GB),
  *   400 if it is not valid JSON.
- * Compare with `await req.json()` in [05]/[30], which does none of this.
+ * Compare with `await req.json()` in [05]/[37], which does none of this.
  */
 async function readJsonCapped(req: Request, limit = 64 * 1024): Promise<unknown> {
   if (!(req.headers.get("content-type") ?? "").includes("application/json")) {
@@ -7846,7 +8611,7 @@ function pump() {
 }
 
 const server = Bun.serve({
-  port: 3072,
+  port: 3093,
   routes: {
     "/jobs": {
       POST: async (req) => {
@@ -7901,25 +8666,25 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`72 jobs_sse → ${server.url}`);
+console.log(`93 jobs_sse → ${server.url}`);
 }
 
-// ========== [73] 73_ws_rpc.ts ==========
+// ========== [94] 94_ws_rpc.ts ==========
 {
 // Level: Advanced. A real protocol on top of WebSocket.
 // (a) RPC WITH IDS. Replies, pushes and other replies share one socket
 //     and can arrive in any order, so each request carries an id:
 //       -> {"id":7,"method":"add","params":{"a":1,"b":2}}
 //       <- {"type":"rpc","id":7,"ok":true,"result":3}
-//     The client resolves the matching promise by id ([78] shows it).
+//     The client resolves the matching promise by id ([101] shows it).
 // (b) ROOMS. A room is a topic "room:<name>". room.say uses
-//     ws.publish, which skips the sender ([71] explains the difference).
+//     ws.publish, which skips the sender ([92] explains the difference).
 // (c) BINARY FRAMES arrive as Buffer instead of string; the server
 //     answers with their size and SHA-256 (no base64, no +33%).
 // (d) RATE LIMIT with a token bucket per socket: up to 10 tokens,
 //     refilled 10 per second, one per message. Bursts are fine, floods get
 //     429. The refill is computed lazily on each message: no timers.
-//     Compare with the fixed window in [34].
+//     Compare with the fixed window in [43].
 // Errors reuse HTTP status codes (400, 404, 422, 429) so HTTP and WS
 // clients speak the same language.
 
@@ -7985,7 +8750,7 @@ const methods: Record<string, (ws: Bun.ServerWebSocket<D>, p: Record<string, unk
 const reply = (ws: Bun.ServerWebSocket<D>, data: unknown) => void ws.send(JSON.stringify(data));
 
 const server = Bun.serve({
-  port: 3073,
+  port: 3094,
   routes: {
     "/": () => new Response(`WebSocket at /ws. Methods: ${Object.keys(methods).join(", ")}. Binary frames -> sha256.\n`),
     "/ws": (req, srv) =>
@@ -8029,10 +8794,10 @@ const server = Bun.serve({
   },
 });
 
-console.log(`73 ws_rpc → ${server.url.href.replace("http", "ws")}ws`);
+console.log(`94 ws_rpc → ${server.url.href.replace("http", "ws")}ws`);
 }
 
-// ========== [74] 74_image_service.ts ==========
+// ========== [95] 95_image_service.ts ==========
 {
 // Level: Advanced. Image processing with Bun.Image (no sharp, no npm).
 // Bun.Image is lazy: new Bun.Image(bytes).resize(...).webp() only records
@@ -8049,8 +8814,8 @@ console.log(`73 ws_rpc → ${server.url.href.replace("http", "ws")}ws`);
 // the EXIF Orientation is APPLIED to the pixels first, so photos do not
 // end up sideways. GIF cannot be re-encoded (Bun.Image has no gif()).
 // Try:
-//   curl --data-binary @photo.jpg localhost:3074/image/info
-//   curl --data-binary @photo.jpg 'localhost:3074/image/thumb?w=128' -o thumb.webp
+//   curl --data-binary @photo.jpg localhost:3095/image/info
+//   curl --data-binary @photo.jpg 'localhost:3095/image/thumb?w=128' -o thumb.webp
 
 /**
  * An Error that carries an HTTP status and optional machine-readable
@@ -8098,7 +8863,7 @@ async function load(req: Request) {
 }
 
 const server = Bun.serve({
-  port: 3074,
+  port: 3095,
   maxRequestBodySize: 8 * 1024 * 1024,
   routes: {
     "/image/info": {
@@ -8145,10 +8910,43 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`74 image_service → ${server.url}`);
+console.log(`95 image_service → ${server.url}`);
 }
 
-// ========== [75] 75_vault.ts ==========
+// ========== [96] 96_jpeg_budget.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Advanced.
+// { maxBytes } lowers the JPEG quality until the file fits. It is a target,
+// not a guarantee: a very small budget may be impossible, so check the size.
+{
+// 96. Bun.Image jpeg maxBytes — 용량 목표
+// 확인: curl http://localhost:3096/
+
+const PNG48 = "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAmUlEQVR42u2YQQrAIAwEtxDBh/dpfUqf0GMPPUhFpBUCoh4GQgghhxCXYXGTFGTrhCmYdEtxkZwWitIlmTS/zhdaJecLpTXPt8hbj+5XGppfoyGnhso4vprV2/efb3BoTh8NwSE4NJFDf7F7hhscMi+HopMrfebREByCQ/gh/BAcgkP4ocEx4H8IPwSH4BB+CD8Eh+AQGirzA8IXCH183FAbAAAAAElFTkSuQmCC";
+
+  // A synthetic 48 x 48 PNG with no metadata.
+  const source = Buffer.from(PNG48, "base64");
+  const server = Bun.serve({
+    port: 3096,
+    async fetch() {
+      const quality = 95;
+      const maxBytes = 1000;
+      const [original, limited] = await Promise.all([
+        new Bun.Image(source).jpeg({ quality }).bytes(),
+        new Bun.Image(source).jpeg({ quality, maxBytes }).bytes(),
+      ]);
+      return Response.json({
+        maxBytes,
+        originalBytes: original.byteLength,
+        limitedBytes: limited.byteLength,
+        fits: limited.byteLength <= maxBytes,
+      });
+    },
+  });
+
+console.log(`96 jpeg_budget → ${server.url}`);
+}
+
+// ========== [97] 97_vault.ts ==========
 {
 // Level: Advanced. A one-folder file exchange: the rules from
 // ../server/server.ts, condensed into one example.
@@ -8162,7 +8960,7 @@ console.log(`74 image_service → ${server.url}`);
 //     fatal: true) with no control characters except tab/newline (blocks
 //     binaries and terminal-escape injection); an image must decode and
 //     its real format must match the extension.
-//   - Images are re-encoded ([74]) so EXIF/GPS and hidden payloads are
+//   - Images are re-encoded ([95]) so EXIF/GPS and hidden payloads are
 //     never stored.
 //   - Quota: total bytes. The check and the reservation happen in one
 //     synchronous block (no await between them). JS is single-threaded,
@@ -8170,9 +8968,9 @@ console.log(`74 image_service → ${server.url}`);
 //   - Downloads: ETag = SHA-256 (304 on If-None-Match), Content-Type set
 //     by us, X-Content-Type-Options: nosniff so browsers never guess.
 // Try:
-//   curl -X PUT localhost:3075/files/app.log --data-binary $'line 1\nline 2\n'
-//   curl -X PUT localhost:3075/files/evil.sh --data-binary 'x'     -> 400
-//   curl -X PUT localhost:3075/files/fake.png --data-binary 'x'    -> 415
+//   curl -X PUT localhost:3097/files/app.log --data-binary $'line 1\nline 2\n'
+//   curl -X PUT localhost:3097/files/evil.sh --data-binary 'x'     -> 400
+//   curl -X PUT localhost:3097/files/fake.png --data-binary 'x'    -> 415
 
 const { $ } = await import("bun");
 
@@ -8180,7 +8978,7 @@ const { $ } = await import("bun");
 // writes under cwd because /$bunfs/root and ~BUN are read-only.
 const compiled = import.meta.dir.startsWith("/$bunfs") || import.meta.dir.includes("~BUN");
 const scriptDirectory = compiled ? process.cwd() : import.meta.dir;
-const BASE_DIR = `${scriptDirectory}/_allblue_example_data/75_vault`;
+const BASE_DIR = `${scriptDirectory}/_allblue_example_data/97_vault`;
 
 /**
  * An Error that carries an HTTP status and optional machine-readable
@@ -8235,7 +9033,7 @@ async function usedBytes(): Promise<number> {
 }
 
 const server = Bun.serve({
-  port: 3075,
+  port: 3097,
   maxRequestBodySize: 6 * 1024 * 1024,
   routes: {
     "/files": async () => {
@@ -8315,10 +9113,10 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`75 vault → ${server.url}files`);
+console.log(`97 vault → ${server.url}files`);
 }
 
-// ========== [76] 76_workers.ts ==========
+// ========== [98] 98_workers.ts ==========
 {
 // Level: Advanced. CPU work on other threads with Worker.
 // JavaScript runs your handlers on ONE thread. A CPU-heavy loop there
@@ -8329,10 +9127,10 @@ console.log(`75 vault → ${server.url}files`);
 // one file; normally you write `new Worker(new URL("./w.ts", import.meta.url))`.
 // A small pool (2 workers) is reused: starting a worker costs a few ms.
 // Each request gets an id so replies can be matched (same idea as the
-// WebSocket RPC in [73]).
+// WebSocket RPC in [94]).
 // Try (two terminals):
-//   curl 'localhost:3076/hash/main?rounds=300000'  & curl localhost:3076/ping   (ping waits)
-//   curl 'localhost:3076/hash/worker?rounds=300000' & curl localhost:3076/ping  (ping is instant)
+//   curl 'localhost:3098/hash/main?rounds=300000'  & curl localhost:3098/ping   (ping waits)
+//   curl 'localhost:3098/hash/worker?rounds=300000' & curl localhost:3098/ping  (ping is instant)
 
 /** SHA-256 as hex. Bun.CryptoHasher is native (BoringSSL) and incremental. */
 const sha256hex = (data: string | Uint8Array) => new Bun.CryptoHasher("sha256").update(data).digest("hex");
@@ -8372,7 +9170,7 @@ const onMain = (seed: string, rounds: number) => {
 const roundsOf = (req: Request) => Math.min(2_000_000, Math.max(1, Number(qp(req, "rounds")) || 100_000));
 
 const server = Bun.serve({
-  port: 3076,
+  port: 3098,
   routes: {
     "/ping": () => Response.json({ ok: true, at: Date.now() }),
     "/hash/main": (req) => {
@@ -8389,14 +9187,66 @@ const server = Bun.serve({
   fetch: () => Response.json({ error: "Not Found" }, { status: 404 }),
 });
 
-console.log(`76 workers → ${server.url}`);
+console.log(`98 workers → ${server.url}`);
 // To stop only this example from code, use this sequence:
 //   for (const w of pool) w.terminate();
 //   URL.revokeObjectURL(url);
 //   await server.stop();
 }
 
-// ========== [77] 77_tcp_udp.ts ==========
+// ========== [99] 99_worker_import.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Advanced.
+// The Vite-style `?worker` suffix gives a constructor, so you do not build
+// the Worker URL yourself.
+{
+// 99. ?worker import — Worker 생성자
+// 확인: curl http://localhost:3099/
+
+const SUM_SOURCE = `
+export function sum(values: readonly number[]): number {
+  return values.reduce((total, value) => total + value, 0);
+}
+
+export async function readSamples(): Promise<readonly number[]> {
+  return [3, 5];
+}
+`;
+
+  const { tmpdir } = await import("node:os");
+  const dir = `${tmpdir()}/allblue-worker`;
+  await Bun.write(`${dir}/sum.ts`, SUM_SOURCE);
+  await Bun.write(`${dir}/sum.worker.ts`, `
+import { sum } from "./sum";
+
+declare const self: Worker;
+self.addEventListener("message", (event: MessageEvent<number[]>) => {
+  self.postMessage(sum(event.data));
+});
+`);
+  const specifier = `${Bun.pathToFileURL(`${dir}/sum.worker.ts`).href}?worker`;
+  const { default: SumWorker }: { default: new () => Worker } = await import(specifier);
+  const server = Bun.serve({
+    port: 3099,
+    async fetch() {
+      const worker = new SumWorker();
+      const done = Promise.withResolvers<number>();
+      const timer = setTimeout(() => done.reject(new Error("Worker timed out")), 5000);
+      try {
+        worker.onmessage = (event: MessageEvent<number>) => done.resolve(event.data);
+        worker.onerror = (event) => done.reject(new Error(event.message));
+        worker.postMessage([12, 30]);
+        return Response.json({ total: await done.promise });
+      } finally {
+        clearTimeout(timer);
+        worker.terminate();
+      }
+    },
+  });
+
+console.log(`99 worker_import → ${server.url}`);
+}
+
+// ========== [100] 100_tcp_udp.ts ==========
 {
 // Level: Advanced. Raw TCP and UDP (no HTTP): Bun.listen / Bun.udpSocket.
 // TCP is a STREAM of bytes with no message boundaries: one write("ab")
@@ -8405,14 +9255,14 @@ console.log(`76 workers → ${server.url}`);
 // socket keeps its own unfinished line in socket.data.
 // UDP sends separate DATAGRAMS: boundaries are kept, but delivery and
 // order are not guaranteed, and there is no connection.
-// Both listen on port 3077 (TCP and UDP ports are separate spaces).
+// Both listen on port 3100 (TCP and UDP ports are separate spaces).
 // Try:
-//   printf 'hello\nquit\n' | nc 127.0.0.1 3077        (TCP: uppercased lines)
-//   echo -n ping | nc -u -w1 127.0.0.1 3077           (UDP echo)
+//   printf 'hello\nquit\n' | nc 127.0.0.1 3100        (TCP: uppercased lines)
+//   echo -n ping | nc -u -w1 127.0.0.1 3100           (UDP echo)
 
 const tcp = Bun.listen<{ buf: string }>({
   hostname: "127.0.0.1",
-  port: 3077,
+  port: 3100,
   socket: {
     open(socket) {
       socket.data = { buf: "" };
@@ -8433,14 +9283,14 @@ const tcp = Bun.listen<{ buf: string }>({
       if (socket.data.buf.length > 64 * 1024) socket.end("line too long\n"); // framing needs a limit too
     },
     error(_socket, err) {
-      console.error("[77] tcp error", err.message);
+      console.error("[100] tcp error", err.message);
     },
   },
 });
 
 const udp = await Bun.udpSocket({
   hostname: "127.0.0.1",
-  port: 3077,
+  port: 3100,
   socket: {
     // UDP는 연결이 없어서 받을 때마다 보낸 쪽 주소가 같이 온다
     data(socket, buf, port, addr) {
@@ -8449,13 +9299,13 @@ const udp = await Bun.udpSocket({
   },
 });
 
-console.log(`77 tcp_udp → tcp://127.0.0.1:${tcp.port} + udp://127.0.0.1:${udp.port}`);
+console.log(`100 tcp_udp → tcp://127.0.0.1:${tcp.port} + udp://127.0.0.1:${udp.port}`);
 // To stop only this example from code, use this sequence:
 //   tcp.stop(true);
 //   udp.close();
 }
 
-// ========== [78] 78_client_patterns.ts ==========
+// ========== [101] 101_client_patterns.ts ==========
 {
 
 const { JSONL } = await import("bun");
@@ -8466,17 +9316,17 @@ const { JSONL } = await import("bun");
 //   parallel      Promise.all: total time = slowest, not the sum
 //   allSettled    every outcome, never throws
 //   timeout       AbortSignal.timeout(ms) -> "TimeoutError"
-//   abort         AbortController -> "AbortError"; the server sees it ([42])
+//   abort         AbortController -> "AbortError"; the server sees it ([51])
 //   retry         exponential backoff + jitter, only for 5xx/429/network;
 //                 only for idempotent requests (GET/PUT/DELETE)
-//   paging        follow nextCursor with an async generator ([39])
-//   ndjson        JSONL.parseChunk on a streamed body ([41]); keeps the
+//   paging        follow nextCursor with an async generator ([48])
+//   ndjson        JSONL.parseChunk on a streamed body ([50]); keeps the
 //                 unfinished tail of each chunk for the next one
-//   sse           parse "event:/data:" blocks from a fetch stream ([72])
-//   wsRpc         WebSocket calls matched to replies by id ([73])
+//   sse           parse "event:/data:" blocks from a fetch stream ([93])
+//   wsRpc         WebSocket calls matched to replies by id ([94])
 // Important: fetch() does NOT throw on 404/500, only when there is no
 // answer at all. Always look at res.ok / res.status.
-// Try: curl localhost:3078/run
+// Try: curl localhost:3101/run
 
 // Run the fixtures on the same listener as /run. Each pattern still uses
 // the real HTTP or WebSocket client, so cancellation and streaming are observable.
@@ -8670,7 +9520,7 @@ const demos: Record<string, () => Promise<{ ok: boolean; detail: unknown }>> = {
 
 const server = Bun.serve({
   hostname: "127.0.0.1",
-  port: 3078,
+  port: 3101,
   routes: {
     "/_demo/slow": async (req) => {
       const ms = Math.min(2000, Math.max(0, Number(new URL(req.url).searchParams.get("ms")) || 0));
@@ -8789,15 +9639,15 @@ const server = Bun.serve({
   fetch: () => Response.json({ error: "Not Found" }, { status: 404 }),
 });
 
-console.log(`78 client_patterns → ${server.url}run`);
+console.log(`101 client_patterns → ${server.url}run`);
 }
 
-// ========== [79] 79_spawn_ipc.ts ==========
+// ========== [102] 102_spawn_ipc.ts ==========
 {
 // Level: Advanced. Bun.spawn with IPC: a supervised child PROCESS that
 // exchanges messages with this one.
 //
-// Worker ([76]) vs child process (here)
+// Worker ([98]) vs child process (here)
 //   Worker: a thread in the same process. Starts fast, can share memory
 //           (SharedArrayBuffer), but a native crash or out-of-memory in
 //           it takes the whole server down.
@@ -8817,9 +9667,9 @@ console.log(`78 client_patterns → ${server.url}run`);
 // purpose to show it.
 // The child program is passed with `bun -e "<code>"`, so no extra file.
 // Try:
-//   curl 'localhost:3079/hash?text=hello'
-//   curl localhost:3079/child
-//   curl -X POST localhost:3079/crash
+//   curl 'localhost:3102/hash?text=hello'
+//   curl localhost:3102/child
+//   curl -X POST localhost:3102/crash
 
 // UPDATED (compile): examples that start Bun as a child process use
 // process.execPath. In a compiled binary that is the binary ITSELF, which
@@ -8936,7 +9786,7 @@ process.once("exit", () => {
 await ready;
 
 const server = Bun.serve({
-  port: 3079,
+  port: 3102,
   routes: {
     "/hash": async (req) => {
       const text = (qp(req, "text") ?? "").slice(0, 10_000);
@@ -8965,7 +9815,7 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`79 spawn_ipc → ${server.url}  (child pid ${await ready})`);
+console.log(`102 spawn_ipc → ${server.url}  (child pid ${await ready})`);
 // To stop only this example from code, use this sequence:
 //   stopping = true;
 //   await server.stop();
@@ -8974,7 +9824,59 @@ console.log(`79 spawn_ipc → ${server.url}  (child pid ${await ready})`);
 //   await child?.exited;
 }
 
-// ========== [80] 80_frontend.ts ==========
+// ========== [103] 103_aot_compile.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Advanced.
+// The headline of 1.5.0: `bun compile app.ts` compiles JavaScript and
+// TypeScript to machine code ahead of time and packs the runtime with it.
+//   bun compile app.ts               type errors stop the build
+//   bun compile --explain app.ts     why a piece of code stays slow
+//   bun compile --trim app.ts        leave out runtime features you do not use
+// It builds for the current platform, and the binary does not load .env or
+// bunfig.toml by default. The first build takes a while.
+{
+// 103. bun compile — AOT 네이티브 실행 파일
+// 확인: curl -X POST http://localhost:3103/
+
+const SUM_SOURCE = `
+export function sum(values: readonly number[]): number {
+  return values.reduce((total, value) => total + value, 0);
+}
+
+export async function readSamples(): Promise<readonly number[]> {
+  return [3, 5];
+}
+`;
+
+  const { tmpdir } = await import("node:os");
+  const { mkdtemp, rm } = await import("node:fs/promises");
+  const dir = `${tmpdir()}/allblue-aot`;
+  await Bun.write(`${dir}/sum.ts`, SUM_SOURCE);
+  await Bun.write(`${dir}/sum-cli.ts`, 'import { sum } from "./sum";\n\nconsole.log(sum([12, 30]));\n');
+  const server = Bun.serve({
+    port: 3103,
+    idleTimeout: 120,
+    routes: {
+      "/": {
+        async POST() {
+          const out = await mkdtemp(`${dir}/out-`);
+          try {
+            const outfile = `${out}/${process.platform === "win32" ? "sum.exe" : "sum"}`;
+            await Bun.build({ entrypoints: [`${dir}/sum-cli.ts`], compile: { aot: true, outfile } });
+            const child = Bun.spawn([outfile], { stdout: "pipe", stderr: "ignore" });
+            const [output, exitCode] = await Promise.all([new Response(child.stdout).text(), child.exited]);
+            return Response.json({ output: output.trim(), exitCode }, { status: exitCode === 0 ? 200 : 500 });
+          } finally {
+            await rm(out, { recursive: true, force: true }).catch(() => {});
+          }
+        },
+      },
+    },
+  });
+
+console.log(`103 aot_compile → ${server.url}`);
+}
+
+// ========== [104] 104_frontend.ts ==========
 // ★ IMPORTANT — official bun.com showcase sample "Frontend".
 {
 // Level: Advanced. A full-stack app: HTML imports for development and
@@ -8982,7 +9884,7 @@ console.log(`79 spawn_ipc → ${server.url}  (child pid ${await ready})`);
 //
 // The official sample imports index.html and dashboard.html and serves
 // them with routes plus development: { hmr: true, console: true }.
-// [65] shows a single page; this adds:
+// [85] shows a single page; this adds:
 //   - two pages that share a stylesheet (the bundler emits the shared CSS
 //     once and both pages link it);
 //   - TSX WITHOUT React: the /** @jsx h */ pragma tells the transpiler to
@@ -9000,15 +9902,15 @@ console.log(`79 spawn_ipc → ${server.url}  (child pid ${await ready})`);
 // The source files are written to _frontend/ only if missing, so you can
 // edit them while `bun --hot allblue.ts` runs and watch HMR update the page.
 // Try:
-//   open http://localhost:3080/ and http://localhost:3080/dashboard
-//   curl localhost:3080/build
-//   open http://localhost:3080/dist/index.html
+//   open http://localhost:3104/ and http://localhost:3104/dashboard
+//   curl localhost:3104/build
+//   open http://localhost:3104/dist/index.html
 
 // Give this example a separate directory for its files. A compiled binary
 // writes under cwd because /$bunfs/root and ~BUN are read-only.
 const compiled = import.meta.dir.startsWith("/$bunfs") || import.meta.dir.includes("~BUN");
 const scriptDirectory = compiled ? process.cwd() : import.meta.dir;
-const BASE_DIR = `${scriptDirectory}/_allblue_example_data/80_frontend`;
+const BASE_DIR = `${scriptDirectory}/_allblue_example_data/104_frontend`;
 
 // Create missing fixture files without replacing an edited copy. Bun.write()
 // creates the missing parent directories, and Bun.file().exists() does a stat.
@@ -9123,7 +10025,7 @@ document.getElementById("stats")!.textContent = JSON.stringify(await res.json(),
 );
 
 // Dynamic import of an HTML file returns the same HTMLBundle a static
-// `import homepage from "./index.html"` would (see [65]).
+// `import homepage from "./index.html"` would (see [85]).
 const homepage = (await import(`${FE}/index.html`)).default;
 const dashboard = (await import(`${FE}/dashboard.html`)).default;
 
@@ -9142,7 +10044,7 @@ async function buildForProduction() {
 
 const startedAt = Date.now();
 const server = Bun.serve({
-  port: 3080,
+  port: 3104,
   routes: {
     "/": homepage,
     "/dashboard": dashboard,
@@ -9165,10 +10067,41 @@ const server = Bun.serve({
   development: { hmr: true, console: true },
 });
 
-console.log(`80 frontend ★ → ${server.url}  (edit _frontend/main.tsx under bun --hot)`);
+console.log(`104 frontend ★ → ${server.url}  (edit _frontend/main.tsx under bun --hot)`);
 }
 
-// ========== [81] 81_bun_ffi.ts ==========
+// ========== [105] 105_runtime_plugin.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Advanced.
+// Bun.plugin() hooks the runtime's module loader: onResolve claims a
+// specifier, onLoad produces the module. An onLoad that returns undefined
+// now passes to the next one.
+{
+// 105. Bun.plugin — 가상 모듈
+// 확인: curl http://localhost:3105/
+
+  const specifier = "allblue-example-settings";
+  const filter = /^allblue-example-settings$/;
+  Bun.plugin({
+    name: "Allblue settings",
+    setup(build) {
+      const namespace = "allblue-settings";
+      build.onResolve({ filter }, ({ path }) => ({ path, namespace }));
+      build.onLoad({ filter, namespace }, () => undefined);
+      build.onLoad({ filter, namespace }, () => ({ loader: "object", exports: { unit: "Wh", batchSize: 4 } }));
+    },
+  });
+  const { unit, batchSize } = await import(specifier);
+  const server = Bun.serve({
+    port: 3105,
+    fetch() {
+      return Response.json({ unit, batchSize });
+    },
+  });
+
+console.log(`105 runtime_plugin → ${server.url}`);
+}
+
+// ========== [106] 106_bun_ffi.ts ==========
 // ★ IMPORTANT — official bun.com showcase sample "FFI".
 {
 // Level: Advanced. bun:ffi: call C functions in shared libraries (and
@@ -9197,7 +10130,7 @@ console.log(`80 frontend ★ → ${server.url}  (edit _frontend/main.tsx under b
 // or hardware SDK). It is not faster than JS for small calls: each call
 // crosses the JS/C boundary.
 // Try:
-//   curl localhost:3081/ffi
+//   curl localhost:3106/ffi
 
 // bun:ffi is built in and requires no npm package.
 const { cc, dlopen, FFIType, ptr, suffix } = await import("bun:ffi");
@@ -9237,7 +10170,7 @@ const char *greeting(void) { return "hello from C, compiled by TinyCC at runtime
 );
 
 const server = Bun.serve({
-  port: 3081,
+  port: 3106,
   routes: {
     "/ffi": () => {
       const report: Record<string, unknown> = { platform: process.platform, suffix };
@@ -9308,5 +10241,27 @@ const server = Bun.serve({
   error: errorResponse,
 });
 
-console.log(`81 bun_ffi ★ → ${server.url}ffi`);
+console.log(`106 bun_ffi ★ → ${server.url}ffi`);
+}
+
+// ========== [107] 107_wasm_source.ts ==========
+// ◇ Bun 1.5.0 edition. Level: Advanced.
+// `import.source()` (source phase import) returns the compiled
+// WebAssembly.Module, not an instance: you choose the imports and when to
+// instantiate. The inline module exports add(i32, i32).
+{
+// 107. import source — WebAssembly.Module
+// 확인: curl http://localhost:3107/
+
+  const module = await import.source("data:application/wasm;base64,AGFzbQEAAAABBwFgAn9/AX8DAgEABwcBA2FkZAAACgkBBwAgACABags=");
+  const instance = new WebAssembly.Instance(module);
+  const add = instance.exports.add as (a: number, b: number) => number;
+  const server = Bun.serve({
+    port: 3107,
+    fetch() {
+      return Response.json({ a: 19, b: 23, sum: add(19, 23) });
+    },
+  });
+
+console.log(`107 wasm_source → ${server.url}`);
 }

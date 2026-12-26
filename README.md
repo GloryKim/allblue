@@ -1,12 +1,12 @@
 [![allblue: Bun's built-in APIs in one TypeScript file](logo.svg)](https://d5g8xqucumtpg.cloudfront.net/)
 
-![Bun 1.4.5](https://img.shields.io/badge/Bun-1.4.5-f6dcae?logo=bun&logoColor=white&labelColor=14151a)![TypeScript](https://img.shields.io/badge/TypeScript-one%20file-3178c6?logo=typescript&logoColor=white)![Dependencies: 0](https://img.shields.io/badge/dependencies-0-2f80ed)![Platforms: macOS, Linux, Windows](https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-555)![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
+![Bun 1.5.0](https://img.shields.io/badge/Bun-1.5.0-f6dcae?logo=bun&logoColor=white&labelColor=14151a)![TypeScript](https://img.shields.io/badge/TypeScript-one%20file-3178c6?logo=typescript&logoColor=white)![Dependencies: 0](https://img.shields.io/badge/dependencies-0-2f80ed)![Platforms: macOS, Linux, Windows](https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-555)![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
 
-**allblue** is a single TypeScript file, [`allblue.ts`](allblue.ts), that runs **small Bun servers**, one per port, and teaches Bun's built-in APIs from "hello world" to FFI. Every example uses only what ships with Bun 1.4.5: no `npm install`, no framework, no `node_modules`.
+**allblue** is a single TypeScript file, [`allblue.ts`](allblue.ts), that runs **small Bun servers**, one per port, and teaches Bun's built-in APIs from "hello world" to FFI. Every example uses only what ships with Bun 1.5.0: no `npm install`, no framework, no `node_modules`.
 
-- **Read it top to bottom.** The examples go from beginner through intermediate to advanced. Every example is a self-contained `startNN()` function with long English comments that explain *how* the API works, not just how to call it.
-- **Run any part of it.** Start everything, one example, a range, or a difficulty level.
-- **It tests itself.** `bun test ./allblue.ts` starts every example and checks it with the `bun:test` suite built into the same file. The surprising Bun behaviours found along the way are listed at the top of `allblue.ts`.
+- **Read it top to bottom.** The 107 examples go from beginner (01-25) through intermediate (26-75) to advanced (76-107). Every example is a self-contained block with long English comments that explain *how* the API works, not just how to call it.
+- **Run all of it, or copy one block.** Each block has its own listener, helpers and fixture data.
+- **It reports what it found.** The surprising Bun behaviours found along the way are listed at the top of `allblue.ts`.
 
 ## Platforms
 
@@ -30,61 +30,42 @@ powershell -c "irm bun.sh/install.ps1|iex"        # Windows
 
 Homebrew (`brew install oven-sh/bun/bun`), npm (`npm install -g bun`), Scoop (`scoop install bun`) and Docker (`docker pull oven/bun`) work too.
 
-The OS-specific parts of `allblue.ts` adapt by themselves: the unix socket path, the C library names in the FFI example, and Bun Shell builtins (`cat`, `echo`, `ls`) instead of external programs. Examples that need a program that may be missing (`gzip`, `git`) skip that step. It was developed on macOS (arm64); run `bun test ./allblue.ts` to check your machine.
+The OS-specific parts of `allblue.ts` adapt by themselves: the unix socket path, the C library names in the FFI example, and Bun Shell builtins (`cat`, `echo`, `ls`) instead of external programs. Examples that need a program that may be missing (`gzip`, `git`) skip that step. It was developed on macOS (arm64); the 1.5.0 edition was run on Windows 11 (x64).
 
 ## Quick start
 
-You need [Bun](https://bun.com) **1.4.5** or newer.
+You need [Bun](https://bun.com) **1.5.0** or newer.
 
 ```bash
-bun --version          # 1.4.5
-bun allblue.ts             # start all 81 examples (ports 3001-3081)
-bun test ./allblue.ts      # start them all and run the built-in self-test
+bun --version          # 1.5.0
+bun allblue.ts         # start all 107 examples (port 3000 + example number)
 ```
 
 Then open any example in a browser or with curl:
 
 ```bash
-curl localhost:3017/api/users/1        # ★ HTTP server
-open http://localhost:3049/            # ★ WebSockets chat (open two tabs)
-curl localhost:3081/ffi                # ★ calling C from TypeScript
+curl localhost:3018/api/users/1        # ★ HTTP server
+open http://localhost:3064/            # ★ WebSockets chat (open two tabs)
+curl localhost:3106/ffi                # ★ calling C from TypeScript
 ```
 
-Press Ctrl+C to stop. Every server finishes its in-flight requests first, then the process exits with code 0.
+Press Ctrl+C to stop. Example [77] listens on a Unix socket (it prints the path) and [100] speaks raw TCP/UDP, so neither answers a plain HTTP request on a port.
 
-Each example's header comment ends with a **Try:** block that lists the exact commands for that example. Search the file for `[17]`, `[49]`, and so on to jump straight to it.
+Each example's header comment lists the exact commands to try. Search the file for `[18]`, `[64]`, and so on to jump straight to it. To run one example alone, copy its block into the file named in its header and run that file.
 
-## Choosing what to run
+A few examples need a real server and answer 503 until you set it: [66] `BUN_DEMO_PG_URL`, [68] and [69] `BUN_DEMO_REDIS_URL` ([69] needs Redis 8.8+).
 
-```bash
-bun allblue.ts                     # everything
-bun allblue.ts 17 49 50            # only these three
-bun allblue.ts 20-25               # a range
-bun allblue.ts beginner            # a level: beginner | intermediate | advanced
-bun allblue.ts official            # the ten ★ official showcase examples
-bun allblue.ts beginner 49 51-53   # mix them
-bun --hot allblue.ts 80            # flags for bun go BEFORE the file name
-```
+## New for Bun 1.5.0
 
-- Examples always start in number order.
-- Two examples call other examples over HTTP. Choosing them starts their dependencies too, and the console says so:
-  - [54] needs 03, 16, 58 and 62.
-  - [78] needs 39, 41, 42, 72 and 73.
-- An unknown argument prints the usage and exits with code 2, without starting anything.
-- `bun --hot` reloads the code in place when you save, without restarting the process. Try it with [65] or [80] and watch the browser update.
+| Level | Examples |
+|---|---|
+| Beginner | [09] CSS modules, [19] serve defaults, [22] `util.diff`, [23] `Bun.diff`, [24] `Promise.allKeyed` |
+| Intermediate | [29] ZIP + patch, [30] `node:zlib` ZIP, [40] `node:sqlite` close, [41] SQLite functions, [56] shell env, [57] exit code 13, [59] Vitest, [60] `bun lint` / `bun fmt`, [62] `import.meta.glob`, [63] `.d.ts` build, [66] COPY and cancel, [68] Redis bytes, [69] Redis INCREX, [73] `Bun.FetchSession` |
+| Advanced | [83] HTTP/2, [87] WebSocket pause/resume, [96] JPEG `maxBytes`, [99] `?worker`, [103] `bun compile`, [105] `Bun.plugin`, [107] Wasm `import source` |
 
-## New for Bun 1.4.5
+Some of these (`Bun.diff`, SQLite functions, HTTP/2, `FetchSession`, pause/resume) are built-ins that the file did not cover before; a few of them first shipped in 1.4.x. Many of the 1.5.0 examples were adapted from the [KETI Spatial AI Hub](https://github.com/KETI-spatial-ai/hub) edition of allblue.
 
-Bun 1.4.5 is a security release with no new APIs. Four examples show what it changed, and each one sits in the level where it fits. The examples were renumbered so that every level is one continuous range: beginner 01-20, intermediate 21-56, advanced 57-81.
-
-| # | Level | Shows |
-|---|---|---|
-| [20] | Beginner | `Bun.version`, `process.versions`, a `Bun.semver` version gate, and which SQLite is really in use |
-| [32] | Intermediate | SQLite 3.54: `ALTER TABLE` refuses `rowid`/`oid`/`_rowid_`, plus a `node:sqlite` authorizer for user-written queries |
-| [56] | Intermediate | RSA signatures in `node:crypto` with SHA-3, SHA-512/224, SHA-512/256 and RIPEMD-160 (PKCS#1 v1.5 and PSS) |
-| [63] | Advanced | TLS error codes: `CERT_HAS_EXPIRED`, `DEPTH_ZERO_SELF_SIGNED_CERT`, `ERR_TLS_CERT_ALTNAME_INVALID` |
-
-On macOS, Bun links the system SQLite instead of the bundled 3.54.1. `allblue.ts` switches to Homebrew's SQLite with `Database.setCustomSQLite()` when it is installed (`brew install sqlite`), so the 3.54 rules are active there too. Set `BUN_SQLITE_LIB=system` to keep the system SQLite, or `BUN_SQLITE_LIB=/path/libsqlite3.dylib` to use another build.
+Upgrading from 1.4.5, check these first: `Bun.serve` and `bun build` now default to production, async assertions (`.resolves`, `.rejects`) must be awaited, and a top-level `await` that can never settle exits with code 13.
 
 ## License
 
