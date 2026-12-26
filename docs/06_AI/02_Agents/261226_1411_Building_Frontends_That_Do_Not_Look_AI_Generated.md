@@ -111,7 +111,7 @@ primary는 "지금 눌러야 하는 것"에만 쓴다. 장식에 쓰지 않는�
 - Don't: 이 파일에 없는 색을 새로 만들지 않는다. 필요하면 먼저 묻는다.
 ```
 
-명세의 도구 `@google/design.md`는 `lint`(깨진 참조, 대비 등 검사), `diff`, `export`(Tailwind·DTCG 변환) 명령을 제공한다. 위 예시는 명세 문법을 따라 이 글에서 작성한 것이며 lint는 실행하지 않았다.
+명세의 도구 `@google/design.md`는 `lint`(깨진 참조, 대비 등 검사), `diff`, `export`(Tailwind·DTCG 변환) 명령을 제공한다. 위 예시는 명세 문법을 따라 이 글에서 작성한 것이며 공식 lint는 실행하지 않았다. 토큰 참조와 대비는 7.2절의 작은 검사기로 확인했다.
 
 ### 4.2 남이 만든 DESIGN.md 모음
 
@@ -222,6 +222,67 @@ $$
 
 "세련돼 보이는" 흐린 회색 글씨가 읽히지 않는 경우가 많다. 눈대중 대신 계산한다.
 
+#### 파일을 고칠 때마다 자동으로 검사하기
+
+4.1절의 `DESIGN.md`를 읽어 없는 토큰을 참조하는지, 글자 대비가 4.5:1을 넘는지 검사하는 Node 코드다. 설치할 패키지는 없다. 이 예시의 구조만 읽는 작은 검사기이므로 공식 lint를 대신하지는 않는다.
+
+```js
+import { readFileSync } from "node:fs";
+
+const doc = readFileSync(process.argv[2] ?? "DESIGN.md", "utf8");
+const front = doc.split(/^---$/m)[1];
+
+// 이 예시에 필요한 만큼만 읽는 작은 해석기 (일반 YAML 해석기가 아니다)
+const tokens = {};
+const stack = [];
+for (const line of front.split("\n")) {
+  const m = line.match(/^(\s*)([\w-]+):\s*(.*)$/);
+  if (!m) continue;
+  stack.length = m[1].length / 2;
+  stack.push(m[2]);
+  if (m[3]) tokens[stack.join(".")] = m[3].replace(/^"|"$/g, "");
+}
+
+const resolve = (value) =>
+  value.replace(/^\{(.+)\}$/, (_, path) => {
+    if (!(path in tokens)) throw new Error(`없는 토큰: ${path}`);
+    return tokens[path];
+  });
+
+const luminance = (hex) => {
+  const [r, g, b] = [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+const pairs = [
+  ["본문", "{colors.text}", "{colors.surface}"],
+  ["보조 글자", "{colors.text-muted}", "{colors.surface}"],
+  ["주 버튼", tokens["components.button-primary.textColor"], tokens["components.button-primary.backgroundColor"]],
+];
+let failed = false;
+for (const [name, fg, bg] of pairs) {
+  const ratio = contrast(resolve(fg), resolve(bg));
+  const ok = ratio >= 4.5;
+  failed ||= !ok;
+  console.log(`${ok ? "통과" : "실패"} ${name} ${ratio.toFixed(2)}:1`);
+}
+process.exitCode = failed ? 1 : 0;
+```
+
+```text
+통과 본문 15.64:1
+통과 보조 글자 6.12:1
+통과 주 버튼 6.47:1
+```
+
+보조 글자를 `#9AA5A0`으로 흐리게 바꾸면 `실패 보조 글자 2.39:1`이 나오고 종료 코드가 1이 된다. 버튼 색을 정의하지 않은 `{colors.brand}`로 바꾸면 `없는 토큰: colors.brand` 오류로 멈춘다. CI에 넣으면 **"대비를 지켜라"라는 부탁이 통과하지 못하면 합칠 수 없는 조건**으로 바뀐다.
+
 ### 7.3 색 단계는 OKLCH로 만든다
 
 `oklch(밝기 채도 색상각)`은 숫자의 밝기가 사람이 느끼는 밝기와 비교적 잘 맞아, 같은 색의 옅은 단계와 진한 단계를 만들기 좋다. [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/oklch)
@@ -274,7 +335,7 @@ OKLCH를 써도 대비가 자동으로 보장되지는 않으니 조합은 따�
 
 ## 검토 범위
 
-2026년 12월 26일에 공개 페이지와 저장소를 확인했다. 어떤 도구도 설치하거나 가입하지 않았고, 코드 예시와 DESIGN.md 예시는 실행·lint하지 않았다. 가격, 항목 수, 기능은 자주 바뀌므로 사용 전에 원문을 확인해야 한다. 외부 이미지의 권리는 각 출처에 있다.
+2026년 12월 26일에 공개 페이지와 저장소를 확인했다. 어떤 도구도 설치하거나 가입하지 않았고, CSS 예시는 브라우저에서 실행하지 않았다. DESIGN.md 예시는 공식 lint 대신 7.2절의 검사기로 확인했으며, 정상 파일과 일부러 틀리게 만든 파일 두 개를 실행했다. 가격, 항목 수, 기능은 자주 바뀌므로 사용 전에 원문을 확인해야 한다. 외부 이미지의 권리는 각 출처에 있다.
 
 ## 참고
 
