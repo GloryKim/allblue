@@ -34,4 +34,22 @@ GitHub의 공개 파일을 커밋에 고정해 읽었다. 검토 범위는 콘�
 - **운영자 승인.** 승인 미들웨어는 기본적으로 비활성 상태다. 활성 상태에서는 규칙에 해당하는 요청만 승인 대상으로 삼고, 응답 시간이 초과되면 해당 규칙에 정의된 처리를 따른다. 소스에 승인 기능이 있어도 실행 중 어떤 동작에 승인이 필요한지는 정책이 결정한다. [승인 기능 초기화](https://github.com/BitterSecurity/Decepticon/blob/474de1ecca1bc9fbd3a0e629cdc0e28cd2709f4b/packages/decepticon/decepticon/agents/middleware_slots.py#L469-L492) · [승인 처리](https://github.com/BitterSecurity/Decepticon/blob/474de1ecca1bc9fbd3a0e629cdc0e28cd2709f4b/packages/decepticon/decepticon/middleware/hitl.py#L390-L479)
 - **서비스 경계와 자격증명.** Compose의 모델 프록시와 에이전트 API는 호스트의 루프백 주소에 바인딩된다. 명령 실행용 컨테이너에는 권한 상승 차단과 메모리 한도가 지정되어 있다. OAuth 파일은 설정된 경우 LangGraph 컨테이너에 읽기 전용으로 연결된다. 읽기 전용 연결은 파일 변경을 제한하며, 해당 컨테이너는 여전히 자격증명을 읽을 수 있는 신뢰 영역이다. [모델 프록시](https://github.com/BitterSecurity/Decepticon/blob/474de1ecca1bc9fbd3a0e629cdc0e28cd2709f4b/docker-compose.yml#L30-L38) · [컨테이너 권한](https://github.com/BitterSecurity/Decepticon/blob/474de1ecca1bc9fbd3a0e629cdc0e28cd2709f4b/docker-compose.yml#L227-L255) · [API와 OAuth 마운트](https://github.com/BitterSecurity/Decepticon/blob/474de1ecca1bc9fbd3a0e629cdc0e28cd2709f4b/docker-compose.yml#L454-L506)
 
+```mermaid
+flowchart LR
+  subgraph artex["ARTEX"]
+    u1["콘솔 사용자"] -->|"Bearer 토큰 + 서버 세션 확인"| adm["관리 서버"]
+    adm --> db[("DB<br/>지정 필드 AES-GCM 암호화")]
+    adm -->|"내부 네트워크"| run["runner"]
+    run -->|"컨테이너 엔진 소켓"| job["작업 컨테이너"]
+  end
+  subgraph dec["Decepticon"]
+    u2["운영자"] -.->|"승인 미들웨어<br/>기본 비활성"| api["에이전트 API<br/>루프백 바인딩"]
+    api --> mw["미들웨어<br/>도구 출력에 신뢰 불가 표시"]
+    mw --> exec["명령 실행 컨테이너<br/>권한 상승 차단 · 메모리 한도"]
+    oauth["OAuth 파일"] -.->|"읽기 전용 연결"| lg["LangGraph 컨테이너"]
+  end
+```
+
+두 프로젝트에서 확인한 통제를 한 그림으로 나타냈다. ARTEX는 runner가 쥔 컨테이너 엔진 소켓, Decepticon은 승인 정책과 OAuth 파일을 읽는 컨테이너가 권한 경계의 중심이다.
+
 검토에서 확인한 주요 신뢰 경계는 ARTEX의 컨테이너 엔진 접근 권한과 Decepticon의 승인 정책 및 OAuth 파일 접근 권한이다. 이 Mac에서의 정책 강제, 컨테이너 격리, 실제 요청 인증 동작은 실행 검증을 하지 않았다.
